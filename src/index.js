@@ -1,4 +1,5 @@
 import { HDate, HebrewCalendar, GeoLocation, Zmanim, gematriya, months, flags } from '@hebcal/core';
+import { DafYomi } from '@hebcal/learning';
 
 // ===== CITIES =====
 const CITIES = {
@@ -111,7 +112,16 @@ function stripNikud(s) {
 
 function pad2(n) { return String(n).padStart(2, '0'); }
 
+function toDate(d) {
+  if (!d) return null;
+  if (d instanceof Date) return d;
+  if (typeof d.epochMilliseconds === 'number') return new Date(d.epochMilliseconds);
+  if (typeof d.toDate === 'function') return d.toDate();
+  return null;
+}
+
 function fmtTime(d, tz) {
+  d = toDate(d);
   if (!d || isNaN(d.getTime())) return null;
   if (tz) {
     const p = new Intl.DateTimeFormat('en-US', {
@@ -123,6 +133,7 @@ function fmtTime(d, tz) {
 }
 
 function dateToMinutesInTz(d, tz) {
+  d = toDate(d);
   if (!d || isNaN(d.getTime())) return null;
   const p = new Intl.DateTimeFormat('en-US', {
     timeZone: tz, hour12: false, hour: '2-digit', minute: '2-digit',
@@ -401,6 +412,255 @@ function render(target, opts = {}) {
   };
 }
 
+// ===== SPECIAL HAFTAROT =====
+const SPECIAL_HAFTAROT = {
+  'Shabbat Shekalim':   'מלכים ב׳ י״ב, א-יז',
+  'Shabbat Zachor':     'שמואל א׳ ט״ו, ב-לד',
+  'Shabbat Parah':      'יחזקאל ל״ו, טז-לח',
+  'Shabbat HaChodesh':  'יחזקאל מ״ה, טז – מ״ו, יח',
+  'Shabbat HaGadol':    'מלאכי ג׳, ד-כד',
+  'Shabbat Shuva':      'הושע י״ד, ב-י; מיכה ז׳, יח-כ',
+};
+
+function getHaftaraForShabbat(shabbatDate, parsha, isIL) {
+  const events = HebrewCalendar.calendar({
+    start: shabbatDate, end: shabbatDate, il: isIL,
+  });
+  for (const ev of events) {
+    const d = ev.getDesc();
+    if (SPECIAL_HAFTAROT[d]) return SPECIAL_HAFTAROT[d];
+    if (d === 'Rosh Chodesh' || d.startsWith('Rosh Chodesh')) {
+      let hasSpecial = events.some(e => SPECIAL_HAFTAROT[e.getDesc()]);
+      if (!hasSpecial) return 'ישעיהו ס״ו, א-כד';
+    }
+  }
+  return parsha ? (HAFTAROT[parsha] || null) : null;
+}
+
+// ===== ZMANIM CSS =====
+const ZMANIM_CSS = `
+.hdc-z{font-family:'Segoe UI',system-ui,sans-serif;border-radius:10px;overflow:hidden;font-size:.88rem;line-height:1.5}
+.hdc-z.dark{background:#0d1117;color:#e2e8f0;border:1px solid #334155}
+.hdc-z.light{background:#f8fafc;color:#1e293b;border:1px solid #e2e8f0}
+.hdc-nav{padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+.hdc-z.dark .hdc-nav{background:linear-gradient(135deg,#1e3a5f,#1a2744);border-bottom:1px solid rgba(56,189,248,.3)}
+.hdc-z.light .hdc-nav{background:linear-gradient(135deg,#e0f2fe,#f0f9ff);border-bottom:1px solid rgba(14,116,144,.2)}
+.hdc-nav-text{font-weight:600;font-size:.95rem}
+.hdc-clock{font-size:1.3rem;font-weight:700;font-variant-numeric:tabular-nums}
+.hdc-z.dark .hdc-clock{color:#38bdf8}
+.hdc-z.light .hdc-clock{color:#0284c7}
+.hdc-sec{padding:10px 16px}
+.hdc-sec-title{font-size:.8rem;font-weight:600;margin-bottom:6px}
+.hdc-z.dark .hdc-sec-title{color:#38bdf8}
+.hdc-z.light .hdc-sec-title{color:#0284c7}
+.hdc-row{display:flex;justify-content:space-between;padding:5px 0}
+.hdc-z.dark .hdc-row{border-bottom:1px solid rgba(51,65,85,.5)}
+.hdc-z.light .hdc-row{border-bottom:1px solid #e2e8f0}
+.hdc-row:last-child{border:none}
+.hdc-z.dark .hdc-lbl{color:#94a3b8}
+.hdc-z.light .hdc-lbl{color:#475569}
+.hdc-time{font-weight:600;font-variant-numeric:tabular-nums}
+.hdc-time.passed{text-decoration:line-through}
+.hdc-z.dark .hdc-time.passed{color:#475569}
+.hdc-z.light .hdc-time.passed{color:#cbd5e1}
+.hdc-z.dark .hdc-time.next{color:#38bdf8}
+.hdc-z.light .hdc-time.next{color:#0284c7}
+.hdc-z.dark .hdc-time.future{color:#e2e8f0}
+.hdc-z.light .hdc-time.future{color:#1e293b}
+.hdc-div{margin:0}
+.hdc-z.dark .hdc-div{border-top:1px solid #334155}
+.hdc-z.light .hdc-div{border-top:1px solid #e2e8f0}
+.hdc-learn{display:flex;justify-content:space-between;padding:4px 0}
+.hdc-z.dark .hdc-learn .ll{color:#94a3b8}
+.hdc-z.light .hdc-learn .ll{color:#475569}
+.hdc-learn .lv{font-weight:500}
+`;
+
+function injectCSS() {
+  if (typeof document === 'undefined') return;
+  if (document.getElementById('hdc-zmanim-css')) return;
+  const s = document.createElement('style');
+  s.id = 'hdc-zmanim-css';
+  s.textContent = ZMANIM_CSS;
+  document.head.appendChild(s);
+}
+
+// ===== ZMANIM MODE =====
+
+function getZmanimTimes(city, date) {
+  const local = getDateInTz(date, city.tz);
+  const localDate = new Date(local.year, local.month - 1, local.day, 12, 0, 0);
+  const geo = new GeoLocation(city.name, city.lat, city.lng, 0, city.tz);
+  const z = new Zmanim(geo, localDate, false);
+  const f = (d) => d ? fmtTime(d, city.tz) : '—';
+  const toMin = (d) => d ? dateToMinutesInTz(d, city.tz) : null;
+
+  const times = [
+    { label: 'עלות השחר (72 ד׳)', date: z.alotHaShachar72() },
+    { label: 'זמן טלית ותפילין', date: z.misheyakir() },
+    { label: 'הנץ החמה', date: z.sunrise() },
+    { label: 'סוף זמן ק״ש (מג״א)', date: z.sofZmanShmaMGA() },
+    { label: 'סוף זמן ק״ש (גר״א)', date: z.sofZmanShma() },
+    { label: 'סוף זמן תפילה (מג״א)', date: z.sofZmanTfillaMGA() },
+    { label: 'סוף זמן תפילה (גר״א)', date: z.sofZmanTfilla() },
+    { label: 'חצות היום', date: z.chatzot() },
+    { label: 'מנחה גדולה', date: z.minchaGedola() },
+    { label: 'מנחה קטנה', date: z.minchaKetana() },
+    { label: 'פלג המנחה', date: z.plagHaMincha() },
+    { label: 'שקיעה', date: z.sunset() },
+    { label: 'צאת הכוכבים', date: z.tzeit() },
+    { label: 'צאת הכוכבים ר״ת', date: z.tzeit72() },
+    { label: 'חצות הלילה', date: z.chatzotNight() },
+  ];
+
+  return times.map(t => ({
+    label: t.label,
+    time: f(t.date),
+    minutes: toMin(t.date),
+  }));
+}
+
+function getDafYomi(date) {
+  try {
+    const hd = new HDate(date);
+    const daf = new DafYomi(hd);
+    return daf.render('he');
+  } catch { return null; }
+}
+
+function renderZmanim(target, opts = {}) {
+  injectCSS();
+  const el = typeof target === 'string' ? document.querySelector(target) : target;
+  if (!el) return null;
+
+  const dir = opts.dir || 'rtl';
+  const theme = opts.theme || 'dark';
+  const showNavbar = opts.showNavbar !== false;
+  const showZmanim = opts.showZmanim !== false;
+  const showShabbat = opts.showShabbat !== false;
+  const showAftara = opts.showAftara !== false;
+  const showLearning = opts.showLearning !== false;
+  const showHighlight = opts.showHighlight !== false;
+
+  let clockTimer, refreshTimer;
+
+  function update() {
+    const cityCode = (opts.city || detectCityFromBrowser() || 'TLV').toUpperCase();
+    const city = CITIES[cityCode] || CITIES.TLV;
+    const isIL = city.tz === 'Asia/Jerusalem';
+    const now = opts.date || new Date();
+    const local = getDateInTz(now, city.tz);
+    const nowMin = local.hours * 60 + local.minutes;
+
+    const info = getInfo({ ...opts, showHoliday: true, showOmer: true, showAftara: true });
+    const zmanimTimes = getZmanimTimes(city, now);
+
+    // Find the upcoming Shabbat for haftara
+    const localDate = new Date(local.year, local.month - 1, local.day, 12, 0, 0);
+    const dow = localDate.getDay();
+    const shabbatDate = new Date(localDate);
+    const afterSunset = info.isNight;
+    if (dow === 6 && afterSunset) shabbatDate.setDate(shabbatDate.getDate() + 7);
+    else if (dow !== 6) shabbatDate.setDate(shabbatDate.getDate() + (6 - dow));
+
+    const haftara = getHaftaraForShabbat(shabbatDate, info.parsha, isIL);
+
+    // Daf Yomi
+    const hd = new HDate(localDate);
+    const hebrewDate = afterSunset ? hd.next() : hd;
+    const dafYomi = getDafYomi(localDate);
+
+    let html = '';
+
+    // Navbar
+    if (showNavbar) {
+      html += `<div class="hdc-nav" style="direction:${dir}">`;
+      html += `<span class="hdc-nav-text">${info.dayLabel} | ${info.hebrewDate} | ${info.gregorianDate}`;
+      if (info.parsha) html += ` | ${info.parsha}`;
+      if (info.holiday) html += ` | ${info.holiday}`;
+      html += `</span>`;
+      const n = new Date();
+      html += `<span class="hdc-clock">${pad2(n.getHours())}:${pad2(n.getMinutes())}:${pad2(n.getSeconds())}</span>`;
+      html += `</div>`;
+    }
+
+    // Zmanim table
+    if (showZmanim) {
+      html += `<div class="hdc-sec" style="direction:${dir}">`;
+      html += `<div class="hdc-sec-title">זמני היום — ${city.name}</div>`;
+      let foundNext = false;
+      for (const z of zmanimTimes) {
+        let cls = 'future';
+        if (showHighlight && z.minutes != null) {
+          if (z.minutes < nowMin) cls = 'passed';
+          else if (!foundNext) { cls = 'next'; foundNext = true; }
+        }
+        html += `<div class="hdc-row"><span class="hdc-lbl">${z.label}</span><span class="hdc-time ${cls}">${z.time}</span></div>`;
+      }
+      html += `</div>`;
+    }
+
+    // Shabbat
+    if (showShabbat) {
+      html += `<div class="hdc-div"></div>`;
+      html += `<div class="hdc-sec" style="direction:${dir}">`;
+      html += `<div class="hdc-sec-title">השבת הקרובה — ${info.parsha || ''}</div>`;
+
+      // Calculate candle lighting and havdalah for the upcoming Shabbat
+      const havMin = opts.havdalahMinutes ?? 42;
+      const clMin = opts.candleLightingMinutes ?? (isIL ? 20 : 18);
+      const fridayDate = new Date(shabbatDate);
+      fridayDate.setDate(fridayDate.getDate() - 1);
+      const geoFri = new GeoLocation(city.name, city.lat, city.lng, 0, city.tz);
+      const zFri = new Zmanim(geoFri, fridayDate, false);
+      const friSunset = zFri.sunset();
+      const cl = friSunset ? new Date(friSunset.getTime() - clMin * 60000) : null;
+      const zSat = new Zmanim(geoFri, shabbatDate, false);
+      const satSunset = zSat.sunset();
+      const hav = satSunset ? new Date(satSunset.getTime() + havMin * 60000) : null;
+
+      html += `<div class="hdc-row"><span class="hdc-lbl">כניסת שבת</span><span class="hdc-time future">${cl ? fmtTime(cl, city.tz) : '—'}</span></div>`;
+      html += `<div class="hdc-row"><span class="hdc-lbl">צאת שבת</span><span class="hdc-time future">${hav ? fmtTime(hav, city.tz) : '—'}</span></div>`;
+
+      if (showAftara && haftara) {
+        html += `<div class="hdc-row"><span class="hdc-lbl">הפטרה</span><span style="font-size:.82rem">${haftara}</span></div>`;
+      }
+      html += `</div>`;
+    }
+
+    // Learning
+    if (showLearning) {
+      html += `<div class="hdc-div"></div>`;
+      html += `<div class="hdc-sec" style="direction:${dir}">`;
+      html += `<div class="hdc-sec-title">לימוד יומי</div>`;
+      if (dafYomi) html += `<div class="hdc-learn"><span class="ll">דף יומי בבלי</span><span class="lv">${dafYomi}</span></div>`;
+      html += `</div>`;
+    }
+
+    el.innerHTML = html;
+    el.className = `hdc-z ${theme}`;
+    el.setAttribute('dir', dir);
+  }
+
+  function tickClock() {
+    const clock = el.querySelector('.hdc-clock');
+    if (clock) {
+      const n = new Date();
+      clock.textContent = `${pad2(n.getHours())}:${pad2(n.getMinutes())}:${pad2(n.getSeconds())}`;
+    }
+  }
+
+  update();
+  clockTimer = setInterval(tickClock, 1000);
+  refreshTimer = setInterval(update, opts.refreshInterval || 60000);
+
+  return {
+    update,
+    destroy() { clearInterval(clockTimer); clearInterval(refreshTimer); },
+    getInfo() { return getInfo(opts); },
+  };
+}
+
 // ===== AUTO-INIT =====
 
 function autoInit() {
@@ -433,11 +693,36 @@ function autoInit() {
     className:             script.getAttribute('data-class') || '',
   };
 
-  const go = () => render(target, opts);
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', go);
+  const mode = script.getAttribute('data-mode');
+
+  if (mode === 'zmanim') {
+    const zmOpts = {
+      city:                  opts.city,
+      dir:                   script.getAttribute('data-dir') || 'rtl',
+      theme:                 script.getAttribute('data-theme') || 'dark',
+      showNavbar:            bool('data-navbar', true),
+      showZmanim:            bool('data-zmanim', true),
+      showShabbat:           bool('data-shabbat', true),
+      showAftara:            bool('data-aftara', true),
+      showLearning:          bool('data-learning', true),
+      showHighlight:         bool('data-highlight', true),
+      havdalahMinutes:       opts.havdalahMinutes,
+      candleLightingMinutes: opts.candleLightingMinutes,
+      refreshInterval:       opts.refreshInterval,
+    };
+    const go = () => renderZmanim(target, zmOpts);
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', go);
+    } else {
+      go();
+    }
   } else {
-    go();
+    const go = () => render(target, opts);
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', go);
+    } else {
+      go();
+    }
   }
 }
 
@@ -450,9 +735,9 @@ function scriptCityFromUrl(script) {
 
 // ===== EXPORT =====
 
-const HebrewDateCDN = { getInfo, render, CITIES, version: '1.1.0' };
+const HebrewDateCDN = { getInfo, render, renderZmanim, CITIES, version: '2.0.0' };
 if (typeof window !== 'undefined') window.HebrewDateCDN = HebrewDateCDN;
 autoInit();
 
-export { getInfo, render, CITIES };
+export { getInfo, render, renderZmanim, CITIES };
 export default HebrewDateCDN;
