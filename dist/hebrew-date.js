@@ -1,4 +1,4 @@
-/* hebrew-date-cdn v1.0.0 | github.com/arieli88/hebrew-date-cdn | MIT */
+/* hebrew-date-cdn v2.0.0 | github.com/arieli88/HEB-DATE-BAR | MIT */
 var HebrewDateCDN = (() => {
   var __defProp = Object.defineProperty;
   var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
