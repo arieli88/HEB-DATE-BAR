@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>Hebrew Date CDN Test</title>
+  <style>
+    * { margin: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #1a1a2e; color: #e0e0e0; padding: 2rem; }
+    h2 { color: #8ecae6; margin: 1.5rem 0 0.5rem; font-size: 1rem; }
+    .bar { background: #16213e; border: 1px solid #0f3460; border-radius: 8px; padding: 1rem 1.5rem; margin-bottom: 0.5rem; font-size: 1.1rem; letter-spacing: 0.02em; }
+    .bar.gold { background: #2a1f0e; border-color: #c9a227; color: #f5deb3; }
+    #api-output { background: #0f3460; padding: 1rem; border-radius: 8px; font-family: monospace; font-size: 0.85rem; white-space: pre-wrap; direction: ltr; text-align: left; color: #8ecae6; }
+    .label { font-size: 0.75rem; color: #666; margin-bottom: 0.25rem; }
+  </style>
+</head>
+<body>
+  <h2>Auto-render (data attributes)</h2>
+  <div class="label">data-city="TLV"</div>
+  <div class="bar gold" id="auto-tlv"></div>
+  <div class="label">data-city="JLM" data-compact="true"</div>
+  <div class="bar" id="auto-jlm"></div>
+  <div class="label">data-city="TLV" data-nikud="true"</div>
+  <div class="bar" id="auto-nikud"></div>
+
+  <h2>Programmatic API</h2>
+  <div id="api-output"></div>
+
+  <!-- CDN usage examples -->
+  <script src="dist/hebrew-date.min.js" data-target="#auto-tlv" data-city="TLV"></script>
+  <script src="dist/hebrew-date.js" data-target="#auto-jlm" data-city="JLM" data-compact="true"></script>
+  <script src="dist/hebrew-date.js" data-target="#auto-nikud" data-city="TLV" data-nikud="true"></script>
+
+  <script>
+    // Programmatic usage
+    const info = HebrewDateCDN.getInfo({ city: 'TLV', showHoliday: true });
+    document.getElementById('api-output').textContent = JSON.stringify(info, null, 2);
+  </script>
+</body>
+</html>

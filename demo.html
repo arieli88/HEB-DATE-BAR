@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hebrew Date CDN — דמו ו-Sandbox</title>
+<style>
+  :root { --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #e2e8f0; --dim: #94a3b8; --accent: #38bdf8; --green: #4ade80; --amber: #fbbf24; --code-bg: #0d1117; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; padding: 20px; }
+  h1 { font-size: 1.6rem; color: var(--accent); margin-bottom: 4px; }
+  h2 { font-size: 1.1rem; color: var(--accent); margin-bottom: 10px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+  .subtitle { color: var(--dim); font-size: 0.9rem; margin-bottom: 20px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+  .live-box { background: linear-gradient(135deg, #1e3a5f, #1e293b); border: 2px solid var(--accent); padding: 24px; text-align: center; border-radius: 12px; margin-bottom: 20px; }
+  .live-box .label { color: var(--dim); font-size: 0.8rem; margin-bottom: 6px; }
+  #live-output { font-size: 1.3rem; font-weight: 600; direction: rtl; min-height: 1.5em; }
+
+  /* Sandbox */
+  .sandbox-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .sandbox-row label { color: var(--dim); font-size: 0.85rem; min-width: 100px; }
+  .sandbox-row select, .sandbox-row input[type="text"], .sandbox-row input[type="datetime-local"] {
+    background: var(--code-bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; font-size: 0.85rem;
+  }
+  .sandbox-row input[type="checkbox"] { accent-color: var(--accent); }
+  .sandbox-row .cb-label { color: var(--text); font-size: 0.85rem; cursor: pointer; }
+  button { background: var(--accent); color: #000; border: none; border-radius: 6px; padding: 8px 16px; font-weight: 600; cursor: pointer; font-size: 0.85rem; }
+  button:hover { filter: brightness(1.15); }
+
+  /* Code block */
+  .code-block { background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-family: 'Cascadia Code', 'Fira Code', monospace; font-size: 0.8rem; white-space: pre-wrap; word-break: break-all; color: var(--dim); direction: ltr; text-align: left; overflow-x: auto; max-height: 220px; overflow-y: auto; }
+  .code-block .kw { color: #ff79c6; }
+  .code-block .str { color: #50fa7b; }
+  .code-block .cm { color: #6272a4; }
+  .code-block .tag { color: #ff79c6; }
+  .code-block .attr { color: #8be9fd; }
+  .code-block .val { color: #f1fa8c; }
+
+  /* Holiday table */
+  .holiday-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; direction: rtl; }
+  .holiday-table th { background: var(--code-bg); color: var(--accent); padding: 8px; text-align: right; border-bottom: 2px solid var(--border); position: sticky; top: 0; }
+  .holiday-table td { padding: 6px 8px; border-bottom: 1px solid var(--border); }
+  .holiday-table tr:hover { background: rgba(56, 189, 248, 0.05); }
+  .holiday-table .display { color: var(--green); font-weight: 500; direction: rtl; }
+  .holiday-table .month-sep td { background: var(--code-bg); color: var(--amber); font-weight: 600; padding: 4px 8px; }
+  .table-wrap { max-height: 500px; overflow-y: auto; border-radius: 8px; border: 1px solid var(--border); }
+
+  /* JSON output */
+  #json-output { background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-family: monospace; font-size: 0.78rem; white-space: pre-wrap; color: var(--dim); direction: ltr; text-align: left; max-height: 300px; overflow-y: auto; }
+
+  /* Code sandbox */
+  .code-sandbox textarea { width: 100%; min-height: 180px; background: var(--code-bg); color: #e6db74; border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-family: 'Cascadia Code', 'Fira Code', monospace; font-size: 0.82rem; resize: vertical; direction: ltr; text-align: left; tab-size: 2; line-height: 1.5; }
+  .code-sandbox textarea:focus { outline: 1px solid var(--accent); border-color: var(--accent); }
+  .sandbox-output { background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; min-height: 48px; direction: rtl; font-size: 1.05rem; font-weight: 500; }
+  .sandbox-json { background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-family: monospace; font-size: 0.78rem; white-space: pre-wrap; color: var(--dim); direction: ltr; text-align: left; max-height: 240px; overflow-y: auto; }
+  .sandbox-error { color: #f87171; font-size: 0.85rem; padding: 8px; background: rgba(248,113,113,0.1); border-radius: 6px; direction: ltr; text-align: left; }
+  .sandbox-toolbar { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+  .sandbox-toolbar button { font-size: 0.8rem; padding: 6px 14px; }
+  .sandbox-toolbar .reset-btn { background: var(--border); color: var(--text); }
+  .example-btn { background: transparent; border: 1px solid var(--border); color: var(--dim); padding: 4px 10px; font-size: 0.75rem; border-radius: 4px; cursor: pointer; }
+  .example-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .tabs { display: flex; gap: 2px; margin-bottom: -1px; position: relative; z-index: 1; }
+  .tab { padding: 8px 16px; background: var(--code-bg); color: var(--dim); border: 1px solid var(--border); border-bottom: none; border-radius: 8px 8px 0 0; cursor: pointer; font-size: 0.85rem; }
+  .tab.active { background: var(--card); color: var(--accent); border-bottom: 1px solid var(--card); }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  .note { color: var(--amber); font-size: 0.8rem; margin-top: 8px; padding: 8px; background: rgba(251, 191, 36, 0.08); border-radius: 6px; }
+  .copy-btn { background: var(--border); color: var(--text); padding: 4px 10px; font-size: 0.75rem; border-radius: 4px; float: left; margin-top: -4px; }
+  .copy-btn:hover { background: var(--accent); color: #000; }
+</style>
+</head>
+<body>
+
+<h1>Hebrew Date CDN</h1>
+<p class="subtitle">ספרייה קלה להצגת תאריך עברי, שבת, חגים וספירת העומר — מותאמת שקיעה לפי עיר</p>
+
+<!-- Live output -->
+<div class="live-box">
+  <div class="label">תצוגה חיה (מתעדכן כל דקה)</div>
+  <div id="live-output"></div>
+</div>
+
+<div class="grid">
+  <!-- Sandbox -->
+  <div class="card">
+    <h2>🧪 Sandbox — שחקו עם ההגדרות</h2>
+
+    <div class="sandbox-row">
+      <label>עיר:</label>
+      <select id="sb-city"></select>
+    </div>
+    <div class="sandbox-row">
+      <label>תאריך+שעה:</label>
+      <input type="datetime-local" id="sb-date">
+      <button onclick="document.getElementById('sb-date').value=''; runSandbox()" style="background:var(--border);color:var(--text);padding:4px 8px;font-size:0.75rem">עכשיו</button>
+    </div>
+    <div class="sandbox-row">
+      <label>מפריד:</label>
+      <input type="text" id="sb-sep" value=" | " style="width:60px">
+    </div>
+    <div class="sandbox-row" style="flex-wrap:wrap;gap:12px">
+      <label><input type="checkbox" id="sb-compact"> <span class="cb-label">קומפקט</span></label>
+      <label><input type="checkbox" id="sb-nikud"> <span class="cb-label">ניקוד</span></label>
+      <label><input type="checkbox" id="sb-gregorian" checked> <span class="cb-label">תאריך לועזי</span></label>
+      <label><input type="checkbox" id="sb-parsha" checked> <span class="cb-label">פרשה</span></label>
+      <label><input type="checkbox" id="sb-holiday" checked> <span class="cb-label">חג/מועד</span></label>
+      <label><input type="checkbox" id="sb-omer"> <span class="cb-label">ספירת העומר</span></label>
+      <label><input type="checkbox" id="sb-orl" checked> <span class="cb-label">אור ל... (בלילה)</span></label>
+    </div>
+    <button onclick="runSandbox()" style="margin-top:8px">▶ הרץ</button>
+
+    <div style="margin-top:12px">
+      <div style="color:var(--dim);font-size:0.8rem;margin-bottom:4px">תוצאה:</div>
+      <div id="sb-result" style="background:var(--code-bg);padding:12px;border-radius:8px;font-size:1.05rem;font-weight:500;direction:rtl;min-height:1.4em;border:1px solid var(--border)"></div>
+    </div>
+    <div style="margin-top:8px">
+      <div style="color:var(--dim);font-size:0.8rem;margin-bottom:4px">JSON מלא:</div>
+      <div id="json-output">{}</div>
+    </div>
+  </div>
+
+  <!-- Code Sandbox -->
+  <div class="card code-sandbox" style="grid-column: 1 / -1;">
+    <h2>💻 Code Sandbox — כתבו קוד וראו בלייב</h2>
+
+    <div class="sandbox-toolbar">
+      <button id="btn-run">▶ הרץ</button>
+      <button id="btn-run2" style="background:var(--border);color:var(--text)">Ctrl+Enter</button>
+      <button class="reset-btn" id="btn-reset">🔄 איפוס</button>
+      <span style="flex:1"></span>
+      <span style="color:var(--dim);font-size:0.75rem">דוגמאות:</span>
+      <button class="example-btn" data-ex="basic">בסיסי</button>
+      <button class="example-btn" data-ex="holiday">חגים</button>
+      <button class="example-btn" data-ex="omer">עומר</button>
+      <button class="example-btn" data-ex="shabbat">שבת</button>
+      <button class="example-btn" data-ex="loop">לולאה</button>
+    </div>
+
+    <textarea id="code-editor" spellcheck="false">// getInfo ו-CITIES זמינים ישירות
+const info = getInfo({ city: 'TLV' });
+
+// הדפסה לאזור התוצאה (output)
+output(info.formatted);
+
+// JSON מופיע אוטומטית למטה
+return info;</textarea>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px">
+      <div>
+        <div style="color:var(--dim);font-size:0.8rem;margin-bottom:4px">📺 תוצאה:</div>
+        <div class="sandbox-output" id="code-output"></div>
+      </div>
+      <div>
+        <div style="color:var(--dim);font-size:0.8rem;margin-bottom:4px">📦 JSON:</div>
+        <div class="sandbox-json" id="code-json"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="grid">
+  <!-- Code snippets -->
+  <div class="card">
+    <h2>📋 קוד לשימוש באתר שלך</h2>
+
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('basic')">בסיסי</div>
+      <div class="tab" onclick="switchTab('custom')">מותאם</div>
+      <div class="tab" onclick="switchTab('js')">JS API</div>
+    </div>
+
+    <div id="tab-basic" class="tab-content active">
+      <div class="code-block" id="code-basic"></div>
+      <p class="note">הסקריפט מזהה אוטומטית את האזור לפי הדפדפן. הוסיפו <code>data-city="JLM"</code> לקביעה ידנית.</p>
+    </div>
+
+    <div id="tab-custom" class="tab-content">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <span style="color:var(--dim);font-size:0.8rem">✏️ ערכו את ה-data attributes וראו את התוצאה בלייב:</span>
+        <button id="btn-preview" style="font-size:0.78rem;padding:4px 12px">▶ רענן תצוגה</button>
+      </div>
+      <textarea id="custom-editor" spellcheck="false" style="width:100%;min-height:160px;background:var(--code-bg);color:#e6db74;border:1px solid var(--border);border-radius:8px;padding:12px;font-family:'Cascadia Code','Fira Code',monospace;font-size:0.82rem;resize:vertical;direction:ltr;text-align:left;tab-size:2;line-height:1.5">&lt;div id="heb-date"&gt;&lt;/div&gt;
+&lt;script
+  src="hebrew-date.min.js"
+  data-target="#heb-date"
+  data-city="JLM"
+  data-compact="true"
+  data-nikud="false"
+  data-holiday="true"
+  data-omer="true"
+  data-separator=" • "
+&gt;&lt;/script&gt;</textarea>
+      <div style="margin-top:8px;padding:16px;background:linear-gradient(135deg,#1e3a5f,#1e293b);border:2px solid var(--accent);border-radius:10px;text-align:center">
+        <div style="color:var(--dim);font-size:0.75rem;margin-bottom:4px">👁️ תצוגה מקדימה</div>
+        <div id="custom-preview" style="font-size:1.2rem;font-weight:600;direction:rtl;min-height:1.5em"></div>
+      </div>
+      <p class="note">שנו את ה-data attributes (city, compact, nikud, holiday, omer, separator...) — התצוגה מתעדכנת אוטומטית.</p>
+    </div>
+
+    <div id="tab-js" class="tab-content">
+      <div class="code-block" id="code-js"></div>
+      <p class="note">ה-API מחזיר אובייקט עם כל המידע — תאריך, פרשה, חג, שקיעה, שבת ועוד.</p>
+    </div>
+
+    <h2 style="margin-top:20px">⚙️ כל הפרמטרים</h2>
+    <div style="font-size:0.82rem;direction:rtl">
+      <table style="width:100%;border-collapse:collapse">
+        <tr><th style="text-align:right;padding:4px;border-bottom:1px solid var(--border);color:var(--accent)">data attribute</th><th style="text-align:right;padding:4px;border-bottom:1px solid var(--border);color:var(--accent)">ברירת מחדל</th><th style="text-align:right;padding:4px;border-bottom:1px solid var(--border);color:var(--accent)">תיאור</th></tr>
+        <tr><td style="padding:4px;border-bottom:1px solid var(--border);font-family:monospace;color:var(--green)">data-target</td><td style="padding:4px;border-bottom:1px solid var(--border)">—</td><td style="padding:4px;border-bottom:1px solid var(--border)">CSS selector של האלמנט (חובה)</td></tr>
+        <tr><td style="padding:4px;border-bottom:1px solid var(--border);font-family:monospace;color:var(--green)">data-city</td><td style="padding:4px;border-bottom:1px solid var(--border)">אוטו</td><td style="padding:4px;border-bottom:1px solid var(--border)">קוד עיר: TLV, JLM, NYK...</td></tr>
+        <tr><td style="padding:4px;border-bottom:1px solid var(--border);font-family:monospace;color:var(--green)">data-compact</td><td style="padding:4px;border-bottom:1px solid var(--border)">false</td><td style="padding:4px;border-bottom:1px solid var(--border)">תצוגה מקוצרת (ע״ש, מוצ״ש)</td></tr>
+        <tr><td style="padding:4px;border-bottom:1px solid var(--border);font-family:monospace;color:var(--green)">data-nikud</td><td style="padding:4px;border-bottom:1px solid var(--border)">false</td><td style="padding:4px;border-bottom:1px solid var(--border)">הצגה עם ניקוד</td></tr>
+        <tr><td style="padding:4px;border-bottom:1px solid var(--border);font-family:monospace;color:var(--green)">data-gregorian</td><td style="padding:4px;border-bottom:1px solid var(--border)">true</td><td style="padding:4px;border-bottom:1px solid var(--border)">הצג תאריך לועזי</td></tr>
+        <tr><td style="padding:4px;border-bottom:1px solid var(--border);font-family:monospace;color:var(--green)">data-parsha</td><td style="padding:4px;border-bottom:1px solid var(--border)">true</td><td style="padding:4px;border-bottom:1px solid var(--border)">הצג פרשת שבוע</td></tr>
+        <tr><td style="padding:4px;border-bottom:1px solid var(--border);font-family:monospace;color:var(--green)">data-holiday</td><td style="padding:4px;border-bottom:1px solid var(--border)">true</td><td style="padding:4px;border-bottom:1px solid var(--border)">הצג חג/מועד</td></tr>
+        <tr><td style="padding:4px;border-bottom:1px solid var(--border);font-family:monospace;color:var(--green)">data-omer</td><td style="padding:4px;border-bottom:1px solid var(--border)">false</td><td style="padding:4px;border-bottom:1px solid var(--border)">הצג ספירת העומר</td></tr>
+        <tr><td style="padding:4px;border-bottom:1px solid var(--border);font-family:monospace;color:var(--green)">data-or-l</td><td style="padding:4px;border-bottom:1px solid var(--border)">true</td><td style="padding:4px;border-bottom:1px solid var(--border)">הוסף "אור ל..." בלילה</td></tr>
+        <tr><td style="padding:4px;border-bottom:1px solid var(--border);font-family:monospace;color:var(--green)">data-separator</td><td style="padding:4px;border-bottom:1px solid var(--border)"> | </td><td style="padding:4px;border-bottom:1px solid var(--border)">מפריד בין חלקים</td></tr>
+        <tr><td style="padding:4px;border-bottom:1px solid var(--border);font-family:monospace;color:var(--green)">data-havdalah</td><td style="padding:4px;border-bottom:1px solid var(--border)">42</td><td style="padding:4px;border-bottom:1px solid var(--border)">דקות אחרי שקיעה להבדלה</td></tr>
+        <tr><td style="padding:4px;border-bottom:1px solid var(--border);font-family:monospace;color:var(--green)">data-candle-lighting</td><td style="padding:4px;border-bottom:1px solid var(--border)">20 (ישראל) / 18</td><td style="padding:4px;border-bottom:1px solid var(--border)">דקות לפני שקיעה להדלקת נרות</td></tr>
+        <tr><td style="padding:4px;border-bottom:1px solid var(--border);font-family:monospace;color:var(--green)">data-refresh</td><td style="padding:4px;border-bottom:1px solid var(--border)">60000</td><td style="padding:4px;border-bottom:1px solid var(--border)">מילישניות בין עדכונים</td></tr>
+        <tr><td style="padding:4px;border-bottom:1px solid var(--border);font-family:monospace;color:var(--green)">data-class</td><td style="padding:4px;border-bottom:1px solid var(--border)">—</td><td style="padding:4px;border-bottom:1px solid var(--border)">CSS class להוסיף לאלמנט</td></tr>
+      </table>
+    </div>
+
+    <h2 style="margin-top:20px">🏙️ קודי ערים</h2>
+    <div id="city-list" style="font-size:0.82rem;columns:2;column-gap:16px"></div>
+  </div>
+</div>
+
+<!-- Holiday table -->
+<div class="card" style="margin-bottom:20px">
+  <h2>📅 כל החגים והמועדים — מה מוצג</h2>
+  <div class="table-wrap">
+    <table class="holiday-table" id="holiday-table">
+      <thead><tr><th>חג/מועד</th><th>תאריך עברי</th><th>מה מוצג</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+
+<script src="dist/hebrew-date.js"></script>
+<script>
+const { getInfo, CITIES } = window.HebrewDateCDN;
+
+// Live output
+function updateLive() {
+  const info = getInfo({ showOmer: true });
+  document.getElementById('live-output').textContent = info.formatted;
+}
+updateLive();
+setInterval(updateLive, 60000);
+
+// City dropdown
+const sel = document.getElementById('sb-city');
+for (const [code, c] of Object.entries(CITIES)) {
+  const opt = document.createElement('option');
+  opt.value = code;
+  opt.textContent = `${c.name} (${code})`;
+  sel.appendChild(opt);
+}
+sel.value = 'TLV';
+
+// City list
+const cityListEl = document.getElementById('city-list');
+cityListEl.innerHTML = Object.entries(CITIES).map(([code, c]) =>
+  `<div style="padding:2px 0"><code style="color:var(--green)">${code}</code> — ${c.name}</div>`
+).join('');
+
+// Code snippets
+document.getElementById('code-basic').innerHTML =
+`<span class="cm">&lt;!-- הוסיפו לפני &lt;/body&gt; --&gt;</span>
+<span class="tag">&lt;div</span> <span class="attr">id</span>=<span class="val">"heb-date"</span><span class="tag">&gt;&lt;/div&gt;</span>
+<span class="tag">&lt;script</span>
+  <span class="attr">src</span>=<span class="val">"hebrew-date.min.js"</span>
+  <span class="attr">data-target</span>=<span class="val">"#heb-date"</span>
+<span class="tag">&gt;&lt;/script&gt;</span>`;
+
+document.getElementById('code-js').innerHTML =
+`<span class="tag">&lt;script</span> <span class="attr">src</span>=<span class="val">"hebrew-date.min.js"</span><span class="tag">&gt;&lt;/script&gt;</span>
+<span class="tag">&lt;script&gt;</span>
+  <span class="kw">const</span> info = HebrewDateCDN.getInfo({
+    city: <span class="str">'TLV'</span>,
+    showHoliday: <span class="str">true</span>,
+    showOmer: <span class="str">true</span>,
+  });
+
+  console.log(info.formatted);      <span class="cm">// שורה מעוצבת</span>
+  console.log(info.hebrewDate);      <span class="cm">// כ״ד כסלו תשפ״ז</span>
+  console.log(info.holiday);         <span class="cm">// חנוכה: נר א׳</span>
+  console.log(info.parsha);          <span class="cm">// וישב</span>
+  console.log(info.sunset);          <span class="cm">// 16:35</span>
+  console.log(info.isShabbat);       <span class="cm">// true/false</span>
+  console.log(info.omer);            <span class="cm">// 1-49 או null</span>
+  console.log(info.candleLighting);  <span class="cm">// 16:15 (ערב שבת)</span>
+<span class="tag">&lt;/script&gt;</span>`;
+
+// Tabs
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+}
+
+// Sandbox
+function runSandbox() {
+  const dateVal = document.getElementById('sb-date').value;
+  const opts = {
+    city: document.getElementById('sb-city').value,
+    compact: document.getElementById('sb-compact').checked,
+    nikud: document.getElementById('sb-nikud').checked,
+    showGregorian: document.getElementById('sb-gregorian').checked,
+    showParsha: document.getElementById('sb-parsha').checked,
+    showHoliday: document.getElementById('sb-holiday').checked,
+    showOmer: document.getElementById('sb-omer').checked,
+    orLPrefix: document.getElementById('sb-orl').checked,
+    separator: document.getElementById('sb-sep').value,
+  };
+  if (dateVal) opts.date = new Date(dateVal);
+
+  const info = getInfo(opts);
+  document.getElementById('sb-result').textContent = info.formatted;
+  document.getElementById('json-output').textContent = JSON.stringify(info, null, 2);
+}
+runSandbox();
+
+// Holiday table
+const holidays = [
+  { label: 'תשרי', sep: true },
+  { name: 'ערב ראש השנה', date: '2026-09-11T10:00', heb: 'כ״ט אלול' },
+  { name: 'ראש השנה א׳', date: '2026-09-12T10:00', heb: 'א׳ תשרי' },
+  { name: 'ראש השנה ב׳', date: '2026-09-13T10:00', heb: 'ב׳ תשרי' },
+  { name: 'צום גדליה', date: '2026-09-14T10:00', heb: 'ג׳ תשרי' },
+  { name: 'ערב יום כיפור', date: '2026-09-20T10:00', heb: 'ט׳ תשרי' },
+  { name: 'יום כיפור', date: '2026-09-21T10:00', heb: 'י׳ תשרי' },
+  { name: 'ערב סוכות', date: '2026-09-25T10:00', heb: 'י״ד תשרי' },
+  { name: 'סוכות א׳', date: '2026-09-26T10:00', heb: 'ט״ו תשרי' },
+  { name: 'חול המועד סוכות', date: '2026-09-28T10:00', heb: 'י״ז תשרי' },
+  { name: 'הושענא רבא', date: '2026-10-02T10:00', heb: 'כ״א תשרי' },
+  { name: 'שמיני עצרת', date: '2026-10-03T10:00', heb: 'כ״ב תשרי' },
+  { label: 'כסלו–טבת (חנוכה)', sep: true },
+  { name: 'חנוכה — נר א׳', date: '2026-12-04T10:00', heb: 'כ״ה כסלו' },
+  { name: 'חנוכה — נר ד׳', date: '2026-12-07T10:00', heb: 'כ״ח כסלו' },
+  { name: 'חנוכה + ר״ח טבת', date: '2026-12-10T10:00', heb: 'א׳ טבת' },
+  { name: 'חנוכה — נר ח׳', date: '2026-12-11T10:00', heb: 'ב׳ טבת' },
+  { label: 'טבת', sep: true },
+  { name: 'עשרה בטבת', date: '2026-12-20T10:00', heb: 'י׳ טבת' },
+  { label: 'שבט', sep: true },
+  { name: 'ט״ו בשבט', date: '2027-01-23T10:00', heb: 'ט״ו שבט' },
+  { label: 'אדר', sep: true },
+  { name: 'תענית אסתר', date: '2027-03-22T10:00', heb: 'י״ג אדר' },
+  { name: 'פורים', date: '2027-03-23T10:00', heb: 'י״ד אדר' },
+  { name: 'שושן פורים', date: '2027-03-24T10:00', heb: 'ט״ו אדר' },
+  { label: 'ניסן', sep: true },
+  { name: 'ערב פסח', date: '2027-04-21T10:00', heb: 'י״ד ניסן' },
+  { name: 'פסח א׳', date: '2027-04-22T10:00', heb: 'ט״ו ניסן' },
+  { name: 'חול המועד פסח', date: '2027-04-24T10:00', heb: 'י״ז ניסן' },
+  { name: 'פסח ז׳', date: '2027-04-28T10:00', heb: 'כ״א ניסן' },
+  { label: 'אייר', sep: true },
+  { name: 'יום השואה', date: '2027-05-01T10:00', heb: 'כ״ד ניסן' },
+  { name: 'יום הזכרון', date: '2027-05-07T10:00', heb: 'א׳ אייר' },
+  { name: 'יום העצמאות', date: '2027-05-08T10:00', heb: 'ב׳ אייר' },
+  { name: 'פסח שני', date: '2027-05-06T10:00', heb: 'י״ד אייר' },
+  { name: 'ל״ג בעומר', date: '2027-05-21T10:00', heb: 'י״ח אייר' },
+  { label: 'סיוון', sep: true },
+  { name: 'יום ירושלים', date: '2027-05-28T10:00', heb: 'כ״ח אייר' },
+  { name: 'ערב שבועות', date: '2027-06-10T10:00', heb: 'ה׳ סיוון' },
+  { name: 'שבועות', date: '2027-06-11T10:00', heb: 'ו׳ סיוון' },
+  { label: 'תמוז–אב', sep: true },
+  { name: 'צום י״ז בתמוז', date: '2027-07-01T10:00', heb: 'י״ז תמוז' },
+  { name: 'ערב תשעה באב', date: '2027-07-21T10:00', heb: 'ח׳ אב' },
+  { name: 'תשעה באב', date: '2027-07-22T10:00', heb: 'ט׳ אב' },
+  { name: 'ט״ו באב', date: '2027-08-01T10:00', heb: 'ט״ו אב' },
+  { label: 'ראשי חודשים', sep: true },
+  { name: 'ר״ח חשוון', date: '2026-10-18T10:00', heb: 'א׳ חשוון' },
+  { name: 'ר״ח ניסן', date: '2027-04-08T10:00', heb: 'א׳ ניסן' },
+  { label: 'אחרי שקיעה', sep: true },
+  { name: 'ליל ר"ה (שקיעה)', date: '2026-09-11T20:00', heb: 'ליל א׳ תשרי' },
+  { name: 'ליל סדר (שקיעה)', date: '2027-04-21T20:00', heb: 'ליל ט״ו ניסן' },
+];
+
+const tbody = document.querySelector('#holiday-table tbody');
+for (const h of holidays) {
+  const tr = document.createElement('tr');
+  if (h.sep) {
+    tr.className = 'month-sep';
+    tr.innerHTML = `<td colspan="3">${h.label}</td>`;
+  } else {
+    let display = '—';
+    try {
+      const d = new Date(h.date);
+      const info = getInfo({ date: d, city: 'TLV', showHoliday: true });
+      display = info.holiday || '—';
+    } catch (e) { display = 'שגיאה'; }
+    tr.innerHTML = `<td>${h.name}</td><td style="color:var(--dim)">${h.heb}</td><td class="display">${display}</td>`;
+  }
+  tbody.appendChild(tr);
+}
+</script>
+
+<!-- Custom preview + Code Sandbox (isolated script) -->
+<script>
+(function() {
+  var lib = window.HebrewDateCDN;
+  if (!lib) return;
+  var getInfo = lib.getInfo, CITIES = lib.CITIES;
+
+  // --- Custom tab live preview ---
+  var customEd = document.getElementById('custom-editor');
+  var customPreview = document.getElementById('custom-preview');
+  var btnPreview = document.getElementById('btn-preview');
+
+  function parseDataAttrs(html) {
+    var opts = {};
+    var m;
+    var re = /data-([\w-]+)\s*=\s*"([^"]*)"/g;
+    while ((m = re.exec(html)) !== null) {
+      var key = m[1], val = m[2];
+      if (key === 'target' || key === 'class') continue;
+      if (key === 'city') opts.city = val;
+      else if (key === 'compact') opts.compact = val === 'true';
+      else if (key === 'nikud') opts.nikud = val === 'true';
+      else if (key === 'gregorian') opts.showGregorian = val !== 'false';
+      else if (key === 'parsha') opts.showParsha = val !== 'false';
+      else if (key === 'holiday') opts.showHoliday = val === 'true';
+      else if (key === 'omer') opts.showOmer = val === 'true';
+      else if (key === 'or-l') opts.orLPrefix = val !== 'false';
+      else if (key === 'separator') opts.separator = val;
+      else if (key === 'havdalah') opts.havdalahMins = parseInt(val);
+      else if (key === 'candle-lighting') opts.candleLightingMins = parseInt(val);
+    }
+    return opts;
+  }
+
+  function updateCustomPreview() {
+    if (!customEd || !customPreview) return;
+    try {
+      var opts = parseDataAttrs(customEd.value);
+      var info = getInfo(opts);
+      customPreview.textContent = info.formatted;
+      customPreview.style.color = '';
+    } catch (e) {
+      customPreview.textContent = e.message;
+      customPreview.style.color = '#f87171';
+    }
+  }
+
+  if (customEd) {
+    var debounce;
+    customEd.addEventListener('input', function() { clearTimeout(debounce); debounce = setTimeout(updateCustomPreview, 300); });
+    updateCustomPreview();
+  }
+  if (btnPreview) btnPreview.addEventListener('click', updateCustomPreview);
+
+  // --- Code Sandbox ---
+  var codeEditor = document.getElementById('code-editor');
+  var codeOutput = document.getElementById('code-output');
+  var codeJson = document.getElementById('code-json');
+  if (!codeEditor) return;
+  var DEFAULT_CODE = codeEditor.value;
+
+  var EXAMPLES = {
+    basic: 'const info = getInfo({ city: \'TLV\' });\noutput(info.formatted);\nreturn info;',
+    holiday: '// \u05d1\u05d3\u05d9\u05e7\u05ea \u05d7\u05e0\u05d5\u05db\u05d4 \u2014 \u05e0\u05e8 \u05d6\u05f3 + \u05e8\u05f4\u05d7 \u05d8\u05d1\u05ea\nconst info = getInfo({\n  city: \'TLV\',\n  date: new Date(2026, 11, 10, 10, 0),\n  showHoliday: true,\n});\noutput(info.formatted);\noutput(\'\u05d7\u05d2: \' + info.holiday);\noutput(\'\u05e7\u05d5\u05de\u05e4\u05e7\u05d8: \' + info.holidayCompact);\nreturn info;',
+    omer: '// \u05e1\u05e4\u05d9\u05e8\u05ea \u05d4\u05e2\u05d5\u05de\u05e8 \u2014 \u05d9\u05d5\u05dd 33 (\u05dc\u05f4\u05d2 \u05d1\u05e2\u05d5\u05de\u05e8)\nconst info = getInfo({\n  city: \'TLV\',\n  date: new Date(2027, 4, 21, 10, 0),\n  showOmer: true,\n});\noutput(info.formatted);\noutput(\'\u05e2\u05d5\u05de\u05e8: \' + info.omer);\nreturn info;',
+    shabbat: '// \u05e2\u05e8\u05d1 \u05e9\u05d1\u05ea \u2014 \u05d4\u05d3\u05dc\u05e7\u05ea \u05e0\u05e8\u05d5\u05ea \u05d5\u05e9\u05e7\u05d9\u05e2\u05d4\nconst friday = new Date(2026, 11, 18, 16, 0);\nconst info = getInfo({ city: \'TLV\', date: friday });\noutput(info.formatted);\noutput(\'\u05e9\u05d1\u05ea: \' + info.isShabbat);\noutput(\'\u05e9\u05e7\u05d9\u05e2\u05d4: \' + info.sunset);\noutput(\'\u05d4\u05d3\u05dc\u05e7\u05ea \u05e0\u05e8\u05d5\u05ea: \' + info.candleLighting);\nreturn info;',
+    loop: '// \u05db\u05dc \u05d7\u05e0\u05d5\u05db\u05d4 \u2014 8 \u05d9\u05de\u05d9\u05dd \u05d1\u05e8\u05e6\u05e3\nconst results = [];\nfor (let d = 4; d <= 11; d++) {\n  const info = getInfo({\n    city: \'TLV\',\n    date: new Date(2026, 11, d, 10, 0),\n    showHoliday: true, compact: true,\n  });\n  results.push(d + \'/12: \' + info.holidayCompact);\n}\noutput(results.join(\'\\n\'));',
+  };
+
+  function runCode() {
+    codeOutput.innerHTML = '';
+    codeJson.textContent = '';
+    var code = codeEditor.value;
+    var lines = [];
+    var outputFn = function() { var a = [].slice.call(arguments); lines.push(a.map(function(x){return typeof x==='object'?JSON.stringify(x):String(x)}).join(' ')); };
+    try {
+      var fn = new Function('getInfo', 'CITIES', 'output', code);
+      var result = fn(getInfo, CITIES, outputFn);
+      if (lines.length) codeOutput.textContent = lines.join('\n');
+      else if (result !== undefined && typeof result === 'string') codeOutput.textContent = result;
+      else if (result !== undefined) codeOutput.textContent = JSON.stringify(result, null, 2);
+      if (result && typeof result === 'object') codeJson.textContent = JSON.stringify(result, null, 2);
+    } catch (e) {
+      codeOutput.innerHTML = '<div class="sandbox-error">' + e.message + '</div>';
+    }
+  }
+
+  function resetCode() { codeEditor.value = DEFAULT_CODE; runCode(); }
+  function loadEx(name) { codeEditor.value = EXAMPLES[name] || DEFAULT_CODE; runCode(); }
+
+  document.getElementById('btn-run').addEventListener('click', runCode);
+  document.getElementById('btn-run2').addEventListener('click', runCode);
+  document.getElementById('btn-reset').addEventListener('click', resetCode);
+  document.querySelectorAll('[data-ex]').forEach(function(btn) {
+    btn.addEventListener('click', function() { loadEx(this.getAttribute('data-ex')); });
+  });
+  codeEditor.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); runCode(); }
+    if (e.key === 'Tab') { e.preventDefault(); var s = codeEditor.selectionStart; codeEditor.value = codeEditor.value.substring(0, s) + '  ' + codeEditor.value.substring(codeEditor.selectionEnd); codeEditor.selectionStart = codeEditor.selectionEnd = s + 2; }
+  });
+  runCode();
+})();
+</script>
+</body>
+</html>
