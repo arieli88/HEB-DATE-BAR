@@ -71,6 +71,39 @@
   .note { color: var(--amber); font-size: 0.8rem; margin-top: 8px; padding: 8px; background: rgba(251, 191, 36, 0.08); border-radius: 6px; }
   .copy-btn { background: var(--border); color: var(--text); padding: 4px 10px; font-size: 0.75rem; border-radius: 4px; float: left; margin-top: -4px; }
   .copy-btn:hover { background: var(--accent); color: #000; }
+
+  /* Zmanim preview */
+  .zmanim-widget { background: #0d1117; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; direction: rtl; font-size: 0.88rem; }
+  .zmanim-navbar { background: linear-gradient(135deg, #1e3a5f, #1a2744); padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(56,189,248,0.3); }
+  .zmanim-navbar .zn-text { font-weight: 600; font-size: 0.95rem; }
+  .zmanim-navbar .zn-clock { font-size: 1.3rem; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .zmanim-section { padding: 10px 16px; }
+  .zmanim-section-title { color: var(--accent); font-size: 0.8rem; font-weight: 600; margin-bottom: 6px; }
+  .zmanim-row { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid rgba(51,65,85,0.5); }
+  .zmanim-row:last-child { border: none; }
+  .zmanim-row .zr-label { color: var(--dim); }
+  .zmanim-row .zr-time { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .zmanim-row .zr-time.passed { color: #475569; text-decoration: line-through; }
+  .zmanim-row .zr-time.next { color: var(--accent); }
+  .zmanim-row .zr-time.future { color: var(--text); }
+  .zmanim-divider { border-top: 1px solid var(--border); margin: 0; }
+  .learn-row-z { display: flex; justify-content: space-between; padding: 4px 0; }
+  .learn-row-z .lr-label { color: var(--dim); }
+  .learn-row-z .lr-val { font-weight: 500; }
+
+  /* Zmanim light theme */
+  .zmanim-widget.light { background: #f8fafc; border-color: #e2e8f0; color: #1e293b; }
+  .zmanim-widget.light .zmanim-navbar { background: linear-gradient(135deg, #e0f2fe, #f0f9ff); border-bottom-color: rgba(14,116,144,0.2); color: #0f172a; }
+  .zmanim-widget.light .zn-clock { color: #0284c7; }
+  .zmanim-widget.light .zmanim-section-title { color: #0284c7; }
+  .zmanim-widget.light .zmanim-row { border-bottom-color: #e2e8f0; }
+  .zmanim-widget.light .zr-label { color: #475569; }
+  .zmanim-widget.light .zr-time.passed { color: #cbd5e1; }
+  .zmanim-widget.light .zr-time.next { color: #0284c7; }
+  .zmanim-widget.light .zr-time.future { color: #1e293b; }
+  .zmanim-widget.light .zmanim-divider { border-top-color: #e2e8f0; }
+  .zmanim-widget.light .lr-label { color: #475569; }
+  .zmanim-widget.light .lr-val { color: #1e293b; }
 </style>
 </head>
 <body>
@@ -82,6 +115,23 @@
 <div class="live-box">
   <div class="label">תצוגה חיה (מתעדכן כל דקה)</div>
   <div id="live-output"></div>
+</div>
+
+<!-- 📋 Copy-ready code snippets -->
+<div class="card" style="margin-bottom:20px">
+  <h2>📋 קוד לשימוש באתר שלך — העתק והדבק</h2>
+  <p style="color:var(--dim);font-size:0.85rem;margin-bottom:14px">בחרו גרסה, העתיקו את הקוד והדביקו אותו ב-HTML שלכם. זה הכל — אין צורך בהתקנה.</p>
+
+  <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+    <button id="snippet-basic" style="flex:1;min-width:140px">🔤 גרסה בסיסית</button>
+    <button id="snippet-advanced" style="flex:1;min-width:140px;background:var(--green);color:#000">🕐 גרסה מתקדמת (זמנים)</button>
+  </div>
+
+  <div style="position:relative">
+    <button id="snippet-copy" class="copy-btn" style="position:absolute;top:8px;left:8px;z-index:1">📋 העתק</button>
+    <pre id="snippet-code" style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:14px;font-family:'Cascadia Code','Fira Code',monospace;font-size:0.82rem;white-space:pre;overflow-x:auto;color:#e6db74;direction:ltr;text-align:left;line-height:1.6;margin:0;max-height:360px;overflow-y:auto"></pre>
+  </div>
+  <div id="snippet-desc" class="note" style="margin-top:10px"></div>
 </div>
 
 <div class="grid">
@@ -229,6 +279,72 @@ return info;</textarea>
 
     <h2 style="margin-top:20px">🏙️ קודי ערים</h2>
     <div id="city-list" style="font-size:0.82rem;columns:2;column-gap:16px"></div>
+  </div>
+</div>
+
+<!-- Zmanim Sandbox -->
+<div class="card" style="margin-bottom:20px">
+  <h2>🕐 זמני היום — תצוגה מקדימה (mode="zmanim")</h2>
+  <p style="color:var(--dim);font-size:0.85rem;margin-bottom:12px">
+    כך ייראה הווידג'ט כשמוסיפים <code style="color:var(--green)">data-mode="zmanim"</code>.
+    ערכו את ה-data attributes ותראו את התוצאה בלייב.
+  </p>
+
+  <div class="grid" style="margin-bottom:0">
+    <!-- Editor side -->
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <span style="color:var(--dim);font-size:0.8rem">✏️ ערכו את ההגדרות:</span>
+        <div style="display:flex;gap:6px">
+          <button class="example-btn" id="zex-full">מלא</button>
+          <button class="example-btn" id="zex-mini">מינימלי</button>
+          <button class="example-btn" id="zex-shabbat">שבת בלבד</button>
+          <button class="example-btn" id="zex-learn">לימוד בלבד</button>
+        </div>
+      </div>
+      <textarea id="zmanim-editor" spellcheck="false" style="width:100%;min-height:220px;background:var(--code-bg);color:#e6db74;border:1px solid var(--border);border-radius:8px;padding:12px;font-family:'Cascadia Code','Fira Code',monospace;font-size:0.82rem;resize:vertical;direction:ltr;text-align:left;tab-size:2;line-height:1.5">&lt;div id="heb-zmanim"&gt;&lt;/div&gt;
+&lt;script
+  src="hebrew-date.min.js"
+  data-target="#heb-zmanim"
+  data-mode="zmanim"
+  data-city="JLM"
+  data-navbar="true"
+  data-zmanim="true"
+  data-shabbat="true"
+  data-aftara="true"
+  data-learning="true"
+  data-highlight="true"
+  data-dir="rtl"
+  data-theme="dark"
+&gt;&lt;/script&gt;</textarea>
+
+      <h2 style="margin-top:16px">⚙️ כל הפרמטרים — mode="zmanim"</h2>
+      <div style="font-size:0.82rem;direction:rtl;max-height:400px;overflow-y:auto">
+        <table style="width:100%;border-collapse:collapse">
+          <tr><th style="text-align:right;padding:4px;border-bottom:1px solid var(--border);color:var(--accent)">data attribute</th><th style="text-align:right;padding:4px;border-bottom:1px solid var(--border);color:var(--accent)">ברירת מחדל</th><th style="text-align:right;padding:4px;border-bottom:1px solid var(--border);color:var(--accent)">תיאור</th></tr>
+          <tr><td style="padding:4px;border-bottom:1px solid var(--border);font-family:monospace;color:var(--green)">data-mode</td><td style="padding:4px;border-bottom:1px solid var(--border)">—</td><td style="padding:4px;border-bottom:1px solid var(--border)">"zmanim" להפעלת תצוגת זמנים מלאה</td></tr>
+          <tr><td style="padding:4px;border-bottom:1px solid var(--border);font-family:monospace;color:var(--green)">data-target</td><td style="padding:4px;border-bottom:1px solid var(--border)">—</td><td style="padding:4px;border-bottom:1px solid var(--border)">CSS selector של האלמנט (חובה)</td></tr>
+          <tr><td style="padding:4px;border-bottom:1px solid var(--border);font-family:monospace;color:var(--green)">data-city</td><td style="padding:4px;border-bottom:1px solid var(--border)">JLM</td><td style="padding:4px;border-bottom:1px solid var(--border)">קוד עיר</td></tr>
+          <tr><td style="padding:4px;border-bottom:1px solid var(--border);font-family:monospace;color:var(--green)">data-dir</td><td style="padding:4px;border-bottom:1px solid var(--border)">rtl</td><td style="padding:4px;border-bottom:1px solid var(--border)">כיוון טקסט — rtl / ltr</td></tr>
+          <tr><td style="padding:4px;border-bottom:1px solid var(--border);font-family:monospace;color:var(--green)">data-navbar</td><td style="padding:4px;border-bottom:1px solid var(--border)">true</td><td style="padding:4px;border-bottom:1px solid var(--border)">בר עליון עם תאריך עברי + שעון חי</td></tr>
+          <tr><td style="padding:4px;border-bottom:1px solid var(--border);font-family:monospace;color:var(--green)">data-zmanim</td><td style="padding:4px;border-bottom:1px solid var(--border)">true</td><td style="padding:4px;border-bottom:1px solid var(--border)">טבלת זמני היום (עלות, הנץ, שקיעה...)</td></tr>
+          <tr><td style="padding:4px;border-bottom:1px solid var(--border);font-family:monospace;color:var(--green)">data-shabbat</td><td style="padding:4px;border-bottom:1px solid var(--border)">true</td><td style="padding:4px;border-bottom:1px solid var(--border)">כניסת / יציאת שבת הקרובה</td></tr>
+          <tr><td style="padding:4px;border-bottom:1px solid var(--border);font-family:monospace;color:var(--green)">data-aftara</td><td style="padding:4px;border-bottom:1px solid var(--border)">true</td><td style="padding:4px;border-bottom:1px solid var(--border)">הפטרת השבת</td></tr>
+          <tr><td style="padding:4px;border-bottom:1px solid var(--border);font-family:monospace;color:var(--green)">data-learning</td><td style="padding:4px;border-bottom:1px solid var(--border)">true</td><td style="padding:4px;border-bottom:1px solid var(--border)">לימוד יומי (דף יומי, רמב"ם, משנ"ב...)</td></tr>
+          <tr><td style="padding:4px;border-bottom:1px solid var(--border);font-family:monospace;color:var(--green)">data-highlight</td><td style="padding:4px;border-bottom:1px solid var(--border)">true</td><td style="padding:4px;border-bottom:1px solid var(--border)">הדגש הזמן הבא + קו חוצה על שעבר</td></tr>
+          <tr><td style="padding:4px;border-bottom:1px solid var(--border);font-family:monospace;color:var(--green)">data-theme</td><td style="padding:4px;border-bottom:1px solid var(--border)">dark</td><td style="padding:4px;border-bottom:1px solid var(--border)">dark / light / auto</td></tr>
+          <tr><td style="padding:4px;border-bottom:1px solid var(--border);font-family:monospace;color:var(--green)">data-refresh</td><td style="padding:4px;border-bottom:1px solid var(--border)">60000</td><td style="padding:4px;border-bottom:1px solid var(--border)">מילישניות בין עדכונים</td></tr>
+          <tr><td style="padding:4px;border-bottom:1px solid var(--border);font-family:monospace;color:var(--green)">data-havdalah</td><td style="padding:4px;border-bottom:1px solid var(--border)">42</td><td style="padding:4px;border-bottom:1px solid var(--border)">דקות אחרי שקיעה להבדלה</td></tr>
+          <tr><td style="padding:4px;border-bottom:1px solid var(--border);font-family:monospace;color:var(--green)">data-candle-lighting</td><td style="padding:4px;border-bottom:1px solid var(--border)">20 / 18</td><td style="padding:4px;border-bottom:1px solid var(--border)">דקות לפני שקיעה (ישראל / חו"ל)</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- Preview side -->
+    <div>
+      <div style="color:var(--dim);font-size:0.8rem;margin-bottom:6px">👁️ תצוגה מקדימה — כך זה ייראה באתר:</div>
+      <div id="zmanim-preview" class="zmanim-widget"></div>
+    </div>
   </div>
 </div>
 
@@ -504,6 +620,256 @@ for (const h of holidays) {
     if (e.key === 'Tab') { e.preventDefault(); var s = codeEditor.selectionStart; codeEditor.value = codeEditor.value.substring(0, s) + '  ' + codeEditor.value.substring(codeEditor.selectionEnd); codeEditor.selectionStart = codeEditor.selectionEnd = s + 2; }
   });
   runCode();
+})();
+</script>
+
+<!-- Zmanim preview (isolated) -->
+<script>
+(function() {
+  var lib = window.HebrewDateCDN;
+  if (!lib) return;
+  var getInfo = lib.getInfo, CITIES = lib.CITIES;
+  var editor = document.getElementById('zmanim-editor');
+  var preview = document.getElementById('zmanim-preview');
+  if (!editor || !preview) return;
+
+  var ZMANIM_EXAMPLES = {
+    full: '&lt;div id="heb-zmanim"&gt;&lt;/div&gt;\n&lt;script\n  src="hebrew-date.min.js"\n  data-target="#heb-zmanim"\n  data-mode="zmanim"\n  data-city="JLM"\n  data-navbar="true"\n  data-zmanim="true"\n  data-shabbat="true"\n  data-aftara="true"\n  data-learning="true"\n  data-highlight="true"\n  data-dir="rtl"\n  data-theme="dark"\n&gt;&lt;/script&gt;',
+    mini: '&lt;div id="heb-zmanim"&gt;&lt;/div&gt;\n&lt;script\n  src="hebrew-date.min.js"\n  data-target="#heb-zmanim"\n  data-mode="zmanim"\n  data-city="TLV"\n  data-navbar="true"\n  data-zmanim="true"\n  data-shabbat="false"\n  data-aftara="false"\n  data-learning="false"\n  data-highlight="true"\n  data-dir="rtl"\n  data-theme="dark"\n&gt;&lt;/script&gt;',
+    shabbat: '&lt;div id="heb-zmanim"&gt;&lt;/div&gt;\n&lt;script\n  src="hebrew-date.min.js"\n  data-target="#heb-zmanim"\n  data-mode="zmanim"\n  data-city="JLM"\n  data-navbar="true"\n  data-zmanim="false"\n  data-shabbat="true"\n  data-aftara="true"\n  data-learning="false"\n  data-highlight="false"\n  data-dir="rtl"\n  data-theme="dark"\n&gt;&lt;/script&gt;',
+    learn: '&lt;div id="heb-zmanim"&gt;&lt;/div&gt;\n&lt;script\n  src="hebrew-date.min.js"\n  data-target="#heb-zmanim"\n  data-mode="zmanim"\n  data-city="JLM"\n  data-navbar="true"\n  data-zmanim="false"\n  data-shabbat="false"\n  data-aftara="false"\n  data-learning="true"\n  data-highlight="false"\n  data-dir="rtl"\n  data-theme="dark"\n&gt;&lt;/script&gt;'
+  };
+
+  function parseZmanimAttrs(html) {
+    var opts = {};
+    var m, re = /data-([\w-]+)\s*=\s*"([^"]*)"/g;
+    while ((m = re.exec(html)) !== null) {
+      var key = m[1], val = m[2];
+      if (key === 'city') opts.city = val;
+      else if (key === 'navbar') opts.navbar = val !== 'false';
+      else if (key === 'zmanim') opts.zmanim = val !== 'false';
+      else if (key === 'shabbat') opts.shabbat = val !== 'false';
+      else if (key === 'aftara') opts.aftara = val !== 'false';
+      else if (key === 'learning') opts.learning = val !== 'false';
+      else if (key === 'highlight') opts.highlight = val !== 'false';
+      else if (key === 'dir') opts.dir = val;
+      else if (key === 'theme') opts.theme = val;
+    }
+    return opts;
+  }
+
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function fmt(h, m) { return pad(h) + ':' + pad(m); }
+
+  function renderZmanimPreview() {
+    var attrs = parseZmanimAttrs(editor.value);
+    var city = attrs.city || 'JLM';
+    var info = getInfo({ city: city, showHoliday: true, showOmer: true });
+    var dir = attrs.dir || 'rtl';
+    var now = new Date();
+    var nowMin = now.getHours() * 60 + now.getMinutes();
+
+    // Approximate zmanim from sunset
+    var sunsetParts = (info.sunset || '16:36').split(':');
+    var sunsetMin = parseInt(sunsetParts[0]) * 60 + parseInt(sunsetParts[1]);
+    var dayLen = (sunsetMin - 360) * 2; // approx: sunrise ~ sunset - dayLen
+    var sunriseMin = sunsetMin - Math.round(dayLen / 2) + 12;
+    var shaotDay = (sunsetMin - sunriseMin) / 12;
+
+    var zmanim = [
+      { label: 'עלות השחר', min: sunriseMin - 72 },
+      { label: 'זמן טלית ותפילין', min: sunriseMin - 44 },
+      { label: 'הנץ החמה', min: sunriseMin },
+      { label: 'סוף זמן ק״ש (מג״א)', min: sunriseMin + Math.round(shaotDay * 3) - 24 },
+      { label: 'סוף זמן ק״ש (גר״א)', min: sunriseMin + Math.round(shaotDay * 3) },
+      { label: 'סוף זמן תפילה (גר״א)', min: sunriseMin + Math.round(shaotDay * 4) },
+      { label: 'חצות היום', min: Math.round((sunriseMin + sunsetMin) / 2) },
+      { label: 'מנחה גדולה', min: Math.round((sunriseMin + sunsetMin) / 2) + 30 },
+      { label: 'מנחה קטנה', min: sunriseMin + Math.round(shaotDay * 9.5) },
+      { label: 'פלג המנחה', min: sunriseMin + Math.round(shaotDay * 10.75) },
+      { label: 'שקיעה', min: sunsetMin },
+      { label: 'צאת הכוכבים', min: sunsetMin + 24 },
+      { label: 'צאת הכוכבים ר״ת', min: sunsetMin + 72 },
+      { label: 'חצות הלילה', min: Math.round((sunsetMin + sunriseMin + 1440) / 2) }
+    ];
+
+    var html = '';
+    var cityName = CITIES[city] ? CITIES[city].name : city;
+
+    // Navbar
+    if (attrs.navbar !== false) {
+      html += '<div class="zmanim-navbar" style="direction:' + dir + '">';
+      html += '<span class="zn-text">' + info.dayLabel + ' | ' + info.hebrewDate + ' | ' + info.gregorianDate;
+      if (info.parsha) html += ' | ' + info.parsha;
+      html += '</span>';
+      html += '<span class="zn-clock">' + pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds()) + '</span>';
+      html += '</div>';
+    }
+
+    // Zmanim table
+    if (attrs.zmanim !== false) {
+      html += '<div class="zmanim-section" style="direction:' + dir + '">';
+      html += '<div class="zmanim-section-title">זמני היום — ' + cityName + '</div>';
+      var foundNext = false;
+      for (var i = 0; i < zmanim.length; i++) {
+        var z = zmanim[i];
+        var h = Math.floor(z.min / 60), m = z.min % 60;
+        if (h >= 24) h -= 24;
+        var timeStr = fmt(h, m);
+        var cls = 'future';
+        if (attrs.highlight !== false) {
+          if (z.min < nowMin) cls = 'passed';
+          else if (!foundNext) { cls = 'next'; foundNext = true; }
+        }
+        html += '<div class="zmanim-row"><span class="zr-label">' + z.label + '</span><span class="zr-time ' + cls + '">' + timeStr + '</span></div>';
+      }
+      html += '</div>';
+    }
+
+    // Shabbat
+    if (attrs.shabbat !== false) {
+      html += '<div class="zmanim-divider"></div>';
+      html += '<div class="zmanim-section" style="direction:' + dir + '">';
+      html += '<div class="zmanim-section-title">השבת הקרובה — ' + (info.parsha || 'ויגש') + '</div>';
+      html += '<div class="zmanim-row"><span class="zr-label">כניסת שבת</span><span class="zr-time future">' + (info.candleLighting || fmt(Math.floor((sunsetMin - 20) / 60), (sunsetMin - 20) % 60)) + '</span></div>';
+      html += '<div class="zmanim-row"><span class="zr-label">צאת שבת</span><span class="zr-time future">' + (info.havdalah || fmt(Math.floor((sunsetMin + 42) / 60), (sunsetMin + 42) % 60)) + '</span></div>';
+      if (attrs.aftara !== false) {
+        html += '<div class="zmanim-row"><span class="zr-label">הפטרה</span><span style="font-size:0.82rem;color:var(--dim)">יחזקאל ל״ז, טו-כח</span></div>';
+      }
+      html += '</div>';
+    }
+
+    // Learning
+    if (attrs.learning !== false) {
+      html += '<div class="zmanim-divider"></div>';
+      html += '<div class="zmanim-section" style="direction:' + dir + '">';
+      html += '<div class="zmanim-section-title">לימוד יומי</div>';
+      html += '<div class="learn-row-z"><span class="lr-label">דף יומי בבלי</span><span class="lr-val">ערכין כ״ז</span></div>';
+      html += '<div class="learn-row-z"><span class="lr-label">דף יומי ירושלמי</span><span class="lr-val">סנהדרין נ״ו</span></div>';
+      html += '<div class="learn-row-z"><span class="lr-label">משנה ברורה</span><span class="lr-val">ח״ו קמ״ג</span></div>';
+      html += '<div class="learn-row-z"><span class="lr-label">רמב״ם יומי</span><span class="lr-val">שבועות ג׳</span></div>';
+      html += '<div class="learn-row-z"><span class="lr-label">משנה יומית</span><span class="lr-val">ב׳ משניות</span></div>';
+      html += '</div>';
+    }
+
+    preview.innerHTML = html;
+    preview.className = 'zmanim-widget' + (attrs.theme === 'light' ? ' light' : '');
+  }
+
+  // Examples
+  document.getElementById('zex-full').addEventListener('click', function() { editor.value = ZMANIM_EXAMPLES.full.replace(/&lt;/g,'<').replace(/&gt;/g,'>'); renderZmanimPreview(); });
+  document.getElementById('zex-mini').addEventListener('click', function() { editor.value = ZMANIM_EXAMPLES.mini.replace(/&lt;/g,'<').replace(/&gt;/g,'>'); renderZmanimPreview(); });
+  document.getElementById('zex-shabbat').addEventListener('click', function() { editor.value = ZMANIM_EXAMPLES.shabbat.replace(/&lt;/g,'<').replace(/&gt;/g,'>'); renderZmanimPreview(); });
+  document.getElementById('zex-learn').addEventListener('click', function() { editor.value = ZMANIM_EXAMPLES.learn.replace(/&lt;/g,'<').replace(/&gt;/g,'>'); renderZmanimPreview(); });
+
+  // Auto-update on edit
+  var debounce;
+  editor.addEventListener('input', function() { clearTimeout(debounce); debounce = setTimeout(renderZmanimPreview, 300); });
+
+  // Clock update
+  setInterval(function() {
+    var clock = preview.querySelector('.zn-clock');
+    if (clock) { var n = new Date(); clock.textContent = pad(n.getHours()) + ':' + pad(n.getMinutes()) + ':' + pad(n.getSeconds()); }
+  }, 1000);
+
+  renderZmanimPreview();
+})();
+</script>
+
+<!-- Snippet copy section -->
+<script>
+(function() {
+  var CDN_URL = 'https://cdn.jsdelivr.net/gh/arieli88/HEB-DATE-BAR@main/dist/hebrew-date.min.js';
+
+  var SNIPPETS = {
+    basic: {
+      code: '<!-- Hebrew Date Bar -->\n'
+        + '<div id="heb-date"></div>\n'
+        + '<script src="' + CDN_URL + '"\n'
+        + '  data-target="#heb-date"\n'
+        + '  data-city="JLM"\n'
+        + '  data-parsha="true"\n'
+        + '  data-holiday="true"\n'
+        + '  data-gregorian="true"\n'
+        + '  data-or-l="true"\n'
+        + '  data-refresh="60000"\n'
+        + '></' + 'script>\n'
+        + '\n'
+        + '<!-- Optional: style the bar -->\n'
+        + '<style>\n'
+        + '  #heb-date {\n'
+        + '    background: #1e293b;\n'
+        + '    color: #e2e8f0;\n'
+        + '    padding: 10px 16px;\n'
+        + '    text-align: center;\n'
+        + '    font-family: system-ui, sans-serif;\n'
+        + '    font-size: 1.1rem;\n'
+        + '    direction: rtl;\n'
+        + '  }\n'
+        + '</style>',
+      desc: '🔤 <b>גרסה בסיסית</b> — שורת תאריך עברי עם פרשה, חגים, ספירת העומר ושקיעה. מתעדכן אוטומטית כל דקה. שנו את <code>data-city</code> לעיר שלכם (רשימת ערים בטבלה למטה).'
+    },
+    advanced: {
+      code: '<!-- Hebrew Date + Zmanim Widget -->\n'
+        + '<div id="heb-zmanim"></div>\n'
+        + '<script src="' + CDN_URL + '"\n'
+        + '  data-target="#heb-zmanim"\n'
+        + '  data-mode="zmanim"\n'
+        + '  data-city="JLM"\n'
+        + '  data-navbar="true"\n'
+        + '  data-zmanim="true"\n'
+        + '  data-shabbat="true"\n'
+        + '  data-aftara="true"\n'
+        + '  data-learning="true"\n'
+        + '  data-highlight="true"\n'
+        + '  data-dir="rtl"\n'
+        + '  data-theme="dark"\n'
+        + '  data-refresh="60000"\n'
+        + '></' + 'script>\n'
+        + '\n'
+        + '<!--\n'
+        + '  Options:\n'
+        + '  data-mode="zmanim"  — Full daily times display\n'
+        + '  data-navbar         — Top bar with Hebrew date + live clock\n'
+        + '  data-zmanim         — All halachic times table\n'
+        + '  data-shabbat        — Next Shabbat entry/exit times\n'
+        + '  data-aftara         — Haftara of the week\n'
+        + '  data-learning       — Daily learning (Daf Yomi, Rambam...)\n'
+        + '  data-highlight      — Highlight next time, strikethrough passed\n'
+        + '  data-theme          — dark / light / auto\n'
+        + '  data-dir            — rtl / ltr\n'
+        + '-->',
+      desc: '🕐 <b>גרסה מתקדמת</b> — וידג\'ט זמני היום המלא: עלות, הנץ, שמע, תפילה, חצות, מנחה, שקיעה, צאת, שבת, הפטרה ולימוד יומי. הכל בקובץ אחד, עובד אופליין.'
+    }
+  };
+
+  var codeEl = document.getElementById('snippet-code');
+  var descEl = document.getElementById('snippet-desc');
+  var copyBtn = document.getElementById('snippet-copy');
+  var basicBtn = document.getElementById('snippet-basic');
+  var advBtn = document.getElementById('snippet-advanced');
+  if (!codeEl) return;
+
+  var current = 'basic';
+
+  function show(name) {
+    current = name;
+    codeEl.textContent = SNIPPETS[name].code;
+    descEl.innerHTML = SNIPPETS[name].desc;
+    basicBtn.style.opacity = name === 'basic' ? '1' : '0.5';
+    advBtn.style.opacity = name === 'advanced' ? '1' : '0.5';
+  }
+
+  basicBtn.addEventListener('click', function() { show('basic'); });
+  advBtn.addEventListener('click', function() { show('advanced'); });
+  copyBtn.addEventListener('click', function() {
+    navigator.clipboard.writeText(SNIPPETS[current].code).then(function() {
+      copyBtn.textContent = '✅ הועתק!';
+      setTimeout(function() { copyBtn.textContent = '📋 העתק'; }, 2000);
+    });
+  });
+
+  show('basic');
 })();
 </script>
 </body>
