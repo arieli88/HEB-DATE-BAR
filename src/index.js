@@ -521,8 +521,10 @@ function getZmanimTimes(city, date) {
 
 const LEARNING_CYCLES = [
   { key: 'dafYomi',          lookup: 'dafyomi',                label: 'דף יומי בבלי' },
-  { key: 'yerushalmi',       lookup: 'yerushalmi-vilna',       label: 'דף יומי ירושלמי' },
+  { key: 'yerushalmi',       lookup: 'yerushalmi-vilna',       label: 'ירושלמי וילנא' },
+  { key: 'yerushalmiSch',    lookup: 'yerushalmi-schottenstein', label: 'ירושלמי שוטנשטיין' },
   { key: 'rambam',           lookup: 'rambam1',                label: 'רמב״ם יומי' },
+  { key: 'rambam3',          lookup: 'rambam3',                label: 'רמב״ם ג׳ פרקים' },
   { key: 'mishnaYomit',      lookup: 'mishnayomi',             label: 'משנה יומית' },
   { key: 'nachYomi',         lookup: 'nachyomi',               label: 'נ״ך יומי' },
   { key: 'chofetzChaim',     lookup: 'chofetzchaim',           label: 'חפץ חיים' },
@@ -531,6 +533,11 @@ const LEARNING_CYCLES = [
   { key: 'shemiratHaLashon', lookup: 'shemirathalashon',       label: 'שמירת הלשון' },
   { key: 'perekYomi',        lookup: 'perekyomi',              label: 'פרק יומי' },
   { key: 'dafWeekly',        lookup: 'dafweekly',              label: 'דף שבועי' },
+  { key: 'amudYomi',         lookup: 'dirshuamudyomi',         label: 'עמוד יומי דרשו' },
+  { key: 'dafHalacha',       lookup: 'dirshudafhalacha',       label: 'דף הלכה דרשו' },
+  { key: 'arukhShulchan',    lookup: 'arukhhashulchanyomi',    label: 'ערוך השולחן יומי' },
+  { key: 'kitzur',           lookup: 'kitzurshulchanaruch',    label: 'קיצור שולחן ערוך' },
+  { key: 'seferHaMitzvot',   lookup: 'seferhamitzvot',         label: 'ספר המצוות' },
 ];
 
 function getDailyLearning(date, opts) {
@@ -740,6 +747,13 @@ function autoInit() {
       shemiratHaLashon:      bool('data-shemirat-halashon', false),
       perekYomi:             bool('data-perek-yomi', false),
       dafWeekly:             bool('data-daf-weekly', false),
+      yerushalmiSch:         bool('data-yerushalmi-sch', false),
+      rambam3:               bool('data-rambam3', false),
+      amudYomi:              bool('data-amud-yomi', false),
+      dafHalacha:            bool('data-daf-halacha', false),
+      arukhShulchan:         bool('data-arukh-shulchan', false),
+      kitzur:                bool('data-kitzur', false),
+      seferHaMitzvot:        bool('data-sefer-hamitzvot', false),
     };
     const go = () => renderZmanim(target, zmOpts);
     if (document.readyState === 'loading') {

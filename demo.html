@@ -664,96 +664,31 @@ for (const h of holidays) {
   function renderZmanimPreview() {
     var attrs = parseZmanimAttrs(editor.value);
     var city = attrs.city || 'JLM';
-    var info = getInfo({ city: city, showHoliday: true, showOmer: true });
-    var dir = attrs.dir || 'rtl';
-    var now = new Date();
-    var nowMin = now.getHours() * 60 + now.getMinutes();
-
-    // Approximate zmanim from sunset
-    var sunsetParts = (info.sunset || '16:36').split(':');
-    var sunsetMin = parseInt(sunsetParts[0]) * 60 + parseInt(sunsetParts[1]);
-    var dayLen = (sunsetMin - 360) * 2; // approx: sunrise ~ sunset - dayLen
-    var sunriseMin = sunsetMin - Math.round(dayLen / 2) + 12;
-    var shaotDay = (sunsetMin - sunriseMin) / 12;
-
-    var zmanim = [
-      { label: 'עלות השחר', min: sunriseMin - 72 },
-      { label: 'זמן טלית ותפילין', min: sunriseMin - 44 },
-      { label: 'הנץ החמה', min: sunriseMin },
-      { label: 'סוף זמן ק״ש (מג״א)', min: sunriseMin + Math.round(shaotDay * 3) - 24 },
-      { label: 'סוף זמן ק״ש (גר״א)', min: sunriseMin + Math.round(shaotDay * 3) },
-      { label: 'סוף זמן תפילה (גר״א)', min: sunriseMin + Math.round(shaotDay * 4) },
-      { label: 'חצות היום', min: Math.round((sunriseMin + sunsetMin) / 2) },
-      { label: 'מנחה גדולה', min: Math.round((sunriseMin + sunsetMin) / 2) + 30 },
-      { label: 'מנחה קטנה', min: sunriseMin + Math.round(shaotDay * 9.5) },
-      { label: 'פלג המנחה', min: sunriseMin + Math.round(shaotDay * 10.75) },
-      { label: 'שקיעה', min: sunsetMin },
-      { label: 'צאת הכוכבים', min: sunsetMin + 24 },
-      { label: 'צאת הכוכבים ר״ת', min: sunsetMin + 72 },
-      { label: 'חצות הלילה', min: Math.round((sunsetMin + sunriseMin + 1440) / 2) }
-    ];
-
-    var html = '';
-    var cityName = CITIES[city] ? CITIES[city].name : city;
-
-    // Navbar
-    if (attrs.navbar !== false) {
-      html += '<div class="zmanim-navbar" style="direction:' + dir + '">';
-      html += '<span class="zn-text">' + info.dayLabel + ' | ' + info.hebrewDate + ' | ' + info.gregorianDate;
-      if (info.parsha) html += ' | ' + info.parsha;
-      html += '</span>';
-      html += '<span class="zn-clock">' + pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds()) + '</span>';
-      html += '</div>';
+    var theme = attrs.theme || 'dark';
+    if (lib.renderZmanim) {
+      lib.renderZmanim(preview, {
+        city: city,
+        theme: theme,
+        dir: attrs.dir || 'rtl',
+        showNavbar: attrs.navbar !== false,
+        showZmanim: attrs.zmanim !== false,
+        showShabbat: attrs.shabbat !== false,
+        showAftara: attrs.aftara !== false,
+        showLearning: attrs.learning !== false,
+        showHighlight: attrs.highlight !== false,
+        dafYomi: true,
+        yerushalmi: true,
+        rambam: true,
+        mishnaYomit: true,
+        nachYomi: true,
+        chofetzChaim: true,
+        psalms: true,
+        tanya: true,
+        shemiratHaLashon: true,
+        perekYomi: true,
+        dafWeekly: true,
+      });
     }
-
-    // Zmanim table
-    if (attrs.zmanim !== false) {
-      html += '<div class="zmanim-section" style="direction:' + dir + '">';
-      html += '<div class="zmanim-section-title">זמני היום — ' + cityName + '</div>';
-      var foundNext = false;
-      for (var i = 0; i < zmanim.length; i++) {
-        var z = zmanim[i];
-        var h = Math.floor(z.min / 60), m = z.min % 60;
-        if (h >= 24) h -= 24;
-        var timeStr = fmt(h, m);
-        var cls = 'future';
-        if (attrs.highlight !== false) {
-          if (z.min < nowMin) cls = 'passed';
-          else if (!foundNext) { cls = 'next'; foundNext = true; }
-        }
-        html += '<div class="zmanim-row"><span class="zr-label">' + z.label + '</span><span class="zr-time ' + cls + '">' + timeStr + '</span></div>';
-      }
-      html += '</div>';
-    }
-
-    // Shabbat
-    if (attrs.shabbat !== false) {
-      html += '<div class="zmanim-divider"></div>';
-      html += '<div class="zmanim-section" style="direction:' + dir + '">';
-      html += '<div class="zmanim-section-title">השבת הקרובה — ' + (info.parsha || 'ויגש') + '</div>';
-      html += '<div class="zmanim-row"><span class="zr-label">כניסת שבת</span><span class="zr-time future">' + (info.candleLighting || fmt(Math.floor((sunsetMin - 20) / 60), (sunsetMin - 20) % 60)) + '</span></div>';
-      html += '<div class="zmanim-row"><span class="zr-label">צאת שבת</span><span class="zr-time future">' + (info.havdalah || fmt(Math.floor((sunsetMin + 42) / 60), (sunsetMin + 42) % 60)) + '</span></div>';
-      if (attrs.aftara !== false) {
-        html += '<div class="zmanim-row"><span class="zr-label">הפטרה</span><span style="font-size:0.82rem;color:var(--dim)">יחזקאל ל״ז, טו-כח</span></div>';
-      }
-      html += '</div>';
-    }
-
-    // Learning
-    if (attrs.learning !== false) {
-      html += '<div class="zmanim-divider"></div>';
-      html += '<div class="zmanim-section" style="direction:' + dir + '">';
-      html += '<div class="zmanim-section-title">לימוד יומי</div>';
-      html += '<div class="learn-row-z"><span class="lr-label">דף יומי בבלי</span><span class="lr-val">ערכין כ״ז</span></div>';
-      html += '<div class="learn-row-z"><span class="lr-label">דף יומי ירושלמי</span><span class="lr-val">סנהדרין נ״ו</span></div>';
-      html += '<div class="learn-row-z"><span class="lr-label">משנה ברורה</span><span class="lr-val">ח״ו קמ״ג</span></div>';
-      html += '<div class="learn-row-z"><span class="lr-label">רמב״ם יומי</span><span class="lr-val">שבועות ג׳</span></div>';
-      html += '<div class="learn-row-z"><span class="lr-label">משנה יומית</span><span class="lr-val">ב׳ משניות</span></div>';
-      html += '</div>';
-    }
-
-    preview.innerHTML = html;
-    preview.className = 'zmanim-widget' + (attrs.theme === 'light' ? ' light' : '');
   }
 
   // Examples
