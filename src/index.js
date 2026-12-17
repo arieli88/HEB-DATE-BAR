@@ -1,5 +1,6 @@
-import { HDate, HebrewCalendar, GeoLocation, Zmanim, gematriya, months, flags } from '@hebcal/core';
-import { DafYomi } from '@hebcal/learning';
+import { HDate, HebrewCalendar, DailyLearning, GeoLocation, Zmanim, gematriya, months, flags } from '@hebcal/core';
+import '@hebcal/learning';
+import { getLeyningOnDate } from '@hebcal/leyning';
 
 // ===== CITIES =====
 const CITIES = {
@@ -412,8 +413,8 @@ function render(target, opts = {}) {
   };
 }
 
-// ===== SPECIAL HAFTAROT =====
-const SPECIAL_HAFTAROT = {
+// ===== HAFTARA VIA LEYNING =====
+const SPECIAL_HAFTAROT_HE = {
   'Shabbat Shekalim':   'מלכים ב׳ י״ב, א-יז',
   'Shabbat Zachor':     'שמואל א׳ ט״ו, ב-לד',
   'Shabbat Parah':      'יחזקאל ל״ו, טז-לח',
@@ -423,15 +424,13 @@ const SPECIAL_HAFTAROT = {
 };
 
 function getHaftaraForShabbat(shabbatDate, parsha, isIL) {
-  const events = HebrewCalendar.calendar({
-    start: shabbatDate, end: shabbatDate, il: isIL,
-  });
+  const hd = new HDate(shabbatDate);
+  const events = HebrewCalendar.calendar({ start: hd, end: hd, il: isIL });
   for (const ev of events) {
     const d = ev.getDesc();
-    if (SPECIAL_HAFTAROT[d]) return SPECIAL_HAFTAROT[d];
+    if (SPECIAL_HAFTAROT_HE[d]) return SPECIAL_HAFTAROT_HE[d];
     if (d === 'Rosh Chodesh' || d.startsWith('Rosh Chodesh')) {
-      let hasSpecial = events.some(e => SPECIAL_HAFTAROT[e.getDesc()]);
-      if (!hasSpecial) return 'ישעיהו ס״ו, א-כד';
+      if (!events.some(e => SPECIAL_HAFTAROT_HE[e.getDesc()])) return 'ישעיהו ס״ו, א-כד';
     }
   }
   return parsha ? (HAFTAROT[parsha] || null) : null;
@@ -520,12 +519,32 @@ function getZmanimTimes(city, date) {
   }));
 }
 
-function getDafYomi(date) {
-  try {
-    const hd = new HDate(date);
-    const daf = new DafYomi(hd);
-    return daf.render('he');
-  } catch { return null; }
+const LEARNING_CYCLES = [
+  { key: 'dafYomi',          lookup: 'dafyomi',                label: 'דף יומי בבלי' },
+  { key: 'yerushalmi',       lookup: 'yerushalmi-vilna',       label: 'דף יומי ירושלמי' },
+  { key: 'rambam',           lookup: 'rambam1',                label: 'רמב״ם יומי' },
+  { key: 'mishnaYomit',      lookup: 'mishnayomi',             label: 'משנה יומית' },
+  { key: 'nachYomi',         lookup: 'nachyomi',               label: 'נ״ך יומי' },
+  { key: 'chofetzChaim',     lookup: 'chofetzchaim',           label: 'חפץ חיים' },
+  { key: 'psalms',           lookup: 'psalms',                 label: 'תהילים יומי' },
+  { key: 'tanya',            lookup: 'tanyayomi',              label: 'תניא יומי' },
+  { key: 'shemiratHaLashon', lookup: 'shemirathalashon',       label: 'שמירת הלשון' },
+  { key: 'perekYomi',        lookup: 'perekyomi',              label: 'פרק יומי' },
+  { key: 'dafWeekly',        lookup: 'dafweekly',              label: 'דף שבועי' },
+];
+
+function getDailyLearning(date, opts) {
+  const hd = new HDate(date);
+  const items = [];
+  for (const c of LEARNING_CYCLES) {
+    if (c.key === 'dafYomi' ? opts.dafYomi !== false : opts[c.key]) {
+      try {
+        const ev = DailyLearning.lookup(c.lookup, hd);
+        if (ev) items.push({ label: c.label, value: ev.render('he') });
+      } catch {}
+    }
+  }
+  return items;
 }
 
 function renderZmanim(target, opts = {}) {
@@ -565,10 +584,8 @@ function renderZmanim(target, opts = {}) {
 
     const haftara = getHaftaraForShabbat(shabbatDate, info.parsha, isIL);
 
-    // Daf Yomi
-    const hd = new HDate(localDate);
-    const hebrewDate = afterSunset ? hd.next() : hd;
-    const dafYomi = getDafYomi(localDate);
+    // Daily learning
+    const learningItems = showLearning ? getDailyLearning(localDate, opts) : [];
 
     let html = '';
 
@@ -629,11 +646,13 @@ function renderZmanim(target, opts = {}) {
     }
 
     // Learning
-    if (showLearning) {
+    if (showLearning && learningItems.length) {
       html += `<div class="hdc-div"></div>`;
       html += `<div class="hdc-sec" style="direction:${dir}">`;
       html += `<div class="hdc-sec-title">לימוד יומי</div>`;
-      if (dafYomi) html += `<div class="hdc-learn"><span class="ll">דף יומי בבלי</span><span class="lv">${dafYomi}</span></div>`;
+      for (const item of learningItems) {
+        html += `<div class="hdc-learn"><span class="ll">${item.label}</span><span class="lv">${item.value}</span></div>`;
+      }
       html += `</div>`;
     }
 
@@ -709,6 +728,18 @@ function autoInit() {
       havdalahMinutes:       opts.havdalahMinutes,
       candleLightingMinutes: opts.candleLightingMinutes,
       refreshInterval:       opts.refreshInterval,
+      // learning cycles (all default false except dafYomi)
+      dafYomi:               bool('data-daf-yomi', true),
+      yerushalmi:            bool('data-yerushalmi', false),
+      rambam:                bool('data-rambam', false),
+      mishnaYomit:           bool('data-mishna-yomit', false),
+      nachYomi:              bool('data-nach-yomi', false),
+      chofetzChaim:          bool('data-chofetz-chaim', false),
+      psalms:                bool('data-psalms', false),
+      tanya:                 bool('data-tanya', false),
+      shemiratHaLashon:      bool('data-shemirat-halashon', false),
+      perekYomi:             bool('data-perek-yomi', false),
+      dafWeekly:             bool('data-daf-weekly', false),
     };
     const go = () => renderZmanim(target, zmOpts);
     if (document.readyState === 'loading') {
@@ -735,7 +766,7 @@ function scriptCityFromUrl(script) {
 
 // ===== EXPORT =====
 
-const HebrewDateCDN = { getInfo, render, renderZmanim, CITIES, version: '2.0.0' };
+const HebrewDateCDN = { getInfo, render, renderZmanim, CITIES, version: '2.1.0' };
 if (typeof window !== 'undefined') window.HebrewDateCDN = HebrewDateCDN;
 autoInit();
 

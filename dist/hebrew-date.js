@@ -1,4 +1,4 @@
-/* hebrew-date-cdn v2.0.0 | github.com/arieli88/HEB-DATE-BAR | MIT */
+/* hebrew-date-cdn v2.1.0 | github.com/arieli88/HEB-DATE-BAR | MIT */
 var HebrewDateCDN = (() => {
   var __defProp = Object.defineProperty;
   var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -21530,6 +21530,22 @@ var HebrewDateCDN = (() => {
     return reading === null ? null : new Nine29Event(hd, reading);
   });
 
+  // node_modules/@hebcal/leyning/dist/esm/he.po.js
+  var he_po_default3 = { "headers": { "plural-forms": "nplurals=2; plural=(n > 1);", "language": "he_IL" }, "contexts": { "": { "Shabbat Machar Chodesh": ["שַׁבָּת מָחָר חוֹדֶשׁ"], "Shabbat Rosh Chodesh": ["שַׁבָּת רֹאשׁ חוֹדֶשׁ"], "Pesach I (on Shabbat)": ["פֶּסַח יוֹם א׳ (בְּשַׁבָּת)"], "Pesach Chol ha-Moed Day 1": ["פֶּסַח חֹל הַמּוֹעֵד יוֹם א׳"], "Pesach Chol ha-Moed Day 2": ["פֶּסַח חֹל הַמּוֹעֵד יוֹם ב׳"], "Pesach Chol ha-Moed Day 2 on Sunday": ["פֶּסַח חֹל הַמּוֹעֵד יוֹם ב׳ (בְּיוֹם רִאשׁוֹן)"], "Pesach Chol ha-Moed Day 3": ["פֶּסַח חֹל הַמּוֹעֵד יוֹם ג׳"], "Pesach Chol ha-Moed Day 3 on Monday": ["פֶּסַח חֹל הַמּוֹעֵד יוֹם ג׳ (בְּיוֹם שֵׁנִי)"], "Pesach Chol ha-Moed Day 4": ["פֶּסַח חֹל הַמּוֹעֵד יוֹם ד׳"], "Pesach Chol ha-Moed Day 5": ["פֶּסַח חֹל הַמּוֹעֵד יוֹם ה׳"], "Pesach VII (on Shabbat)": ["פֶּסַח ז׳ (בְּשַׁבָּת)"], "Pesach VIII (on Shabbat)": ["פֶּסַח ח׳ (בְּשַׁבָּת)"], "Shavuot II (on Shabbat)": ["שָׁבוּעוֹת יוֹם ב׳ (בְּשַׁבָּת)"], "Fast Day (Morning)": ["תַּעֲנִית (שַׁחֲרִית)"], "Fast Day (Afternoon)": ["תַּעֲנִית (מִנְחָה)"], "Rosh Hashana I (on Shabbat)": ["רֹאשׁ הַשָּׁנָה א׳ (בְּשַׁבָּת)"], "Yom Kippur (on Shabbat)": ["יוֹם כִּפּוּר (בְּשַׁבָּת)"], "Yom Kippur (Mincha, Traditional)": ["יוֹם כִּפּוּר מִנְחָה"], "Yom Kippur (Mincha, Alternate)": ["יוֹם כִּפּוּר מִנְחָה"], "Sukkot I (on Shabbat)": ["סֻכּוֹת יוֹם א׳ (בְּשַׁבָּת)"], "Sukkot Chol ha-Moed Day 1": ["סֻכּוֹת חֹל הַמּוֹעֵד יוֹם א׳"], "Sukkot Chol ha-Moed Day 2": ["סֻכּוֹת חֹל הַמּוֹעֵד יוֹם ב׳"], "Sukkot Chol ha-Moed Day 3": ["סֻכּוֹת חֹל הַמּוֹעֵד יוֹם ג׳"], "Sukkot Chol ha-Moed Day 4": ["סֻכּוֹת חֹל הַמּוֹעֵד יוֹם ד׳"], "Sukkot Chol ha-Moed Day 5": ["סֻכּוֹת חֹל הַמּוֹעֵד יוֹם ה׳"], "Sukkot Final Day (Hoshana Raba)": ["סֻכּוֹת ז׳ (הוֹשַׁעְנָא רַבָּה)"], "Shmini Atzeret (on Shabbat)": ["שְׁמִינִי עֲצֶרֶת (בְּשַׁבָּת)"], "Simchat Torah (on Shabbat)": ["שִׂמְחַת תּוֹרָה (בְּשַׁבָּת)"], "Chanukah Day 1": ["חֲנוּכָּה יוֹם א׳"], "Chanukah Day 2": ["חֲנוּכָּה יוֹם ב׳"], "Chanukah Day 3": ["חֲנוּכָּה יוֹם ג׳"], "Chanukah Day 4": ["חֲנוּכָּה יוֹם ד׳"], "Chanukah Day 5": ["חֲנוּכָּה יוֹם ה׳"], "Chanukah Day 6": ["חֲנוּכָּה יוֹם ו׳"], "Chanukah Day 7": ["חֲנוּכָּה יוֹם ז׳"], "Chanukah Day 7 (on Rosh Chodesh)": ["חֲנוּכָּה יוֹם ז׳ (רֹאשׁ חוֹדֶשׁ)"], "Chanukah Day 8": ["חֲנוּכָּה יוֹם ח׳"], "Chanukah Day 1 (on Shabbat)": ["חֲנוּכָּה יוֹם א׳ (בְּשַׁבָּת)"], "Chanukah Day 2 (on Shabbat)": ["חֲנוּכָּה יוֹם ב׳ (בְּשַׁבָּת)"], "Chanukah Day 3 (on Shabbat)": ["חֲנוּכָּה יוֹם ג׳ (בְּשַׁבָּת)"], "Chanukah Day 4 (on Shabbat)": ["חֲנוּכָּה יוֹם ד׳ (בְּשַׁבָּת)"], "Chanukah Day 5 (on Shabbat)": ["חֲנוּכָּה יוֹם ה׳ (בְּשַׁבָּת)"], "Chanukah Day 7 (on Shabbat)": ["חֲנוּכָּה יוֹם ז׳ (בְּשַׁבָּת)"], "Chanukah Day 8 (on Shabbat)": ["חֲנוּכָּה יוֹם ח׳ (בְּשַׁבָּת)"], "Shabbat Rosh Chodesh Chanukah": ["שַׁבָּת רֹאשׁ חוֹדֶשׁ חֲנוּכָּה"], "Shushan Purim (on Shabbat)": ["שׁוּשַׁן פּוּרִים (בְּשַׁבָּת)"], "Yom Kippur (Mincha)": ["יוֹם כִּפּוּר (מִנְחָה)"], "Tish'a B'Av (Mincha)": ["תִּשְׁעָה בְּאָב (מִנְחָה)"], "Asara B'Tevet (Mincha)": ["עֲשָׂרָה בְּטֵבֵת (מִנְחָה)"], "Ta'anit Bechorot (Mincha)": ["תַּעֲנִית בְּכוֹרוֹת (מִנְחָה)"], "Ta'anit Esther (Mincha)": ["תַּעֲנִית אֶסְתֵּר (מִנְחָה)"], "Tzom Gedaliah (Mincha)": ["צוֹם גְּדַלְיָה (מִנְחָה)"], "Tzom Tammuz (Mincha)": ["צוֹם י״ז בְּתַמּוּז (מִנְחָה)"], "Genesis": ["בְּרֵאשִׁית"], "Exodus": ["שְׁמוֹת"], "Leviticus": ["וַיִּקְרָא"], "Numbers": ["בְּמִדְבַּר"], "Deuteronomy": ["דְּבָרִים"], "Joshua": ["יְהוֹשֻׁעַ"], "Judges": ["שׁוֹפְטִים"], "I Samuel": ["שְׁמוּאֵל א"], "II Samuel": ["שְׁמוּאֵל ב"], "I Kings": ["מְלָכִים א"], "II Kings": ["מְלָכִים ב"], "Isaiah": ["יְשַׁעְיָהוּ"], "Jeremiah": ["יִרְמְיָהוּ"], "Ezekiel": ["יְחֶזְקֵאל"], "Hosea": ["הוֹשֵׁעַ"], "Joel": ["יוֹאֵל"], "Amos": ["עָמוֹס"], "Obadiah": ["עוֹבַדְיָה"], "Jonah": ["יוֹנָה"], "Micah": ["מִיכָה"], "Nachum": ["נַחוּם"], "Habakkuk": ["חֲבַקּוּק"], "Zephaniah": ["צְפַנְיָה"], "Haggai": ["חַגַּי"], "Zechariah": ["זְכַרְיָה"], "Malachi": ["מַלְאָכִי"], "Song of Songs": ["שִׁיר הַשִּׁירִים"], "Ruth": ["רוּת"], "Lamentations": ["אֵיכָה"], "Ecclesiastes": ["קֹהֶלֶת"], "Esther": ["אֶסְתֵּר"], "Pinchas occurring after 17 Tammuz": ["פִּינְחָס מתרחש לאחר יז׳ בְּתַמּוּז"], "Kedoshim following Special Shabbat": ["קְדֹשִׁים לאחר שַׁבָּת מיוחדת"], "Masei on Shabbat Rosh Chodesh": ["מַסְעֵי בְּשַׁבָּת רֹאשׁ חוֹדֶשׁ"], "Matot-Masei on Shabbat Rosh Chodesh": ["מַטּוֹת־מַסְעֵי בְּשַׁבָּת רֹאשׁ חוֹדֶשׁ"], "Ki Teitzei with 3rd Haftarah of Consolation": ["כִּי־תֵצֵא עם הַפְטָרָה שְׁלִישִׁית שֶׁל נֶחָמָה"], "Shabbat HaChodesh (on Rosh Chodesh)": ["שַׁבָּת הַחוֹדֶשׁ (בְּרֹאשׁ חוֹדֶשׁ)"], "Shabbat Shekalim (on Rosh Chodesh)": ["שַׁבָּת שְׁקָלִים (רֹאשׁ חוֹדֶשׁ)"], "Shabbat Shuva (with Vayeilech)": ["שַׁבַּת שׁוּבָה (עם וַיֵּלֶךְ)"], "Shabbat Shuva (with Ha'azinu)": ["שַׁבַּת שׁוּבָה (עם הַאֲזִינוּ)"] } } };
+
+  // node_modules/@hebcal/leyning/dist/esm/ashkenazi.po.js
+  var ashkenazi_po_default3 = { "headers": { "plural-forms": "nplurals=2; plural=(n > 1);", "language": "und-x-ashkenaz" }, "contexts": { "": { "Shabbat Machar Chodesh": ["Shabbos Machar Chodesh"], "Shabbat Rosh Chodesh": ["Shabbos Rosh Chodesh"], "Pesach I (on Shabbat)": ["Pesach I (on Shabbos)"], "Pesach Shabbat Chol ha-Moed": ["Pesach Shabbos Chol ha-Moed"], "Pesach VII (on Shabbat)": ["Pesach VII (on Shabbos)"], "Pesach VIII (on Shabbat)": ["Pesach VIII (on Shabbos)"], "Shavuot II (on Shabbat)": ["Shavuos II (on Shabbos)"], "Rosh Hashana I (on Shabbat)": ["Rosh Hashana I (on Shabbos)"], "Yom Kippur (on Shabbat)": ["Yom Kippur (on Shabbos)"], "Sukkot I (on Shabbat)": ["Sukkos I (on Shabbos)"], "Sukkot Chol ha-Moed Day 1": ["Sukkos Chol ha-Moed Day 1"], "Sukkot Chol ha-Moed Day 2": ["Sukkos Chol ha-Moed Day 2"], "Sukkot Chol ha-Moed Day 3": ["Sukkos Chol ha-Moed Day 3"], "Sukkot Chol ha-Moed Day 4": ["Sukkos Chol ha-Moed Day 4"], "Sukkot Chol ha-Moed Day 5": ["Sukkos Chol ha-Moed Day 5"], "Sukkot Shabbat Chol ha-Moed": ["Sukkos Shabbos Chol ha-Moed"], "Sukkot Final Day (Hoshana Raba)": ["Sukkos Final Day (Hoshana Raba)"], "Shmini Atzeret (on Shabbat)": ["Shmini Atzeres (on Shabbos)"], "Chanukah Day 1 (on Shabbat)": ["Chanukah Day 1 (on Shabbos)"], "Chanukah Day 2 (on Shabbat)": ["Chanukah Day 2 (on Shabbos)"], "Chanukah Day 3 (on Shabbat)": ["Chanukah Day 3 (on Shabbos)"], "Chanukah Day 4 (on Shabbat)": ["Chanukah Day 4 (on Shabbos)"], "Chanukah Day 5 (on Shabbat)": ["Chanukah Day 5 (on Shabbos)"], "Chanukah Day 7 (on Shabbat)": ["Chanukah Day 7 (on Shabbos)"], "Chanukah Day 8 (on Shabbat)": ["Chanukah Day 8 (on Shabbos)"], "Shabbat Rosh Chodesh Chanukah": ["Shabbos Rosh Chodesh Chanukah"], "Asara B'Tevet (Mincha)": ["Asara B’Teves (Mincha)"], "Ta'anit Bechorot (Mincha)": ["Ta’anis Bechoros (Mincha)"], "Ta'anit Esther (Mincha)": ["Ta’anis Esther (Mincha)"] } } };
+
+  // node_modules/@hebcal/leyning/dist/esm/he-x-NoNikud.po.js
+  var he_x_NoNikud_po_default = { "headers": { "plural-forms": "nplurals=2; plural=(n != 1);", "language": "he-x-NoNikud" }, "contexts": { "": { "Pesach Chol ha-Moed Day 1": ["פסח חול המועד יום א׳"], "Pesach Chol ha-Moed Day 2": ["פסח חול המועד יום ב׳"], "Pesach Chol ha-Moed Day 2 on Sunday": ["פסח חול המועד יום ב׳ (ביום ראשון)"], "Pesach Chol ha-Moed Day 3": ["פסח חול המועד יום ג׳"], "Pesach Chol ha-Moed Day 3 on Monday": ["פסח חול המועד יום ג׳ (ביום שני)"], "Pesach Chol ha-Moed Day 4": ["פסח חול המועד יום ד׳"], "Pesach Chol ha-Moed Day 5": ["פסח חול המועד יום ה׳"], "Sukkot Chol ha-Moed Day 1": ["סוכות חול המועד יום א׳"], "Sukkot Chol ha-Moed Day 2": ["סוכות חול המועד יום ב׳"], "Sukkot Chol ha-Moed Day 3": ["סוכות חול המועד יום ג׳"], "Sukkot Chol ha-Moed Day 4": ["סוכות חול המועד יום ד׳"], "Sukkot Chol ha-Moed Day 5": ["סוכות חול המועד יום ה׳"], "Sukkot I (on Shabbat)": ["סוכות יום א׳ (בשבת)"], "Sukkot Final Day (Hoshana Raba)": ["סוכות ז׳ (הושענא רבה)"], "Yom Kippur (on Shabbat)": ["יום כיפור (בשבת)"], "Yom Kippur (Mincha, Traditional)": ["יום כיפור מנחה"], "Yom Kippur (Mincha, Alternate)": ["יום כיפור מנחה"], "Yom Kippur (Mincha)": ["יום כיפור (מנחה)"] } } };
+
+  // node_modules/@hebcal/leyning/dist/esm/locale.js
+  Locale.addTranslations("ashkenazi", ashkenazi_po_default3);
+  Locale.addTranslations("he", he_po_default3);
+  var poHeNoNikud4 = Locale.copyLocaleNoNikud(he_po_default3);
+  Locale.addTranslations("he-x-NoNikud", poHeNoNikud4);
+  Locale.addTranslations("he-x-NoNikud", he_x_NoNikud_po_default);
+
   // src/index.js
   var CITIES = {
     TLV: { name: "תל אביב", lat: 32.0853, lng: 34.7818, tz: "Asia/Jerusalem" },
@@ -21920,7 +21936,7 @@ var HebrewDateCDN = (() => {
       }
     };
   }
-  var SPECIAL_HAFTAROT = {
+  var SPECIAL_HAFTAROT_HE = {
     "Shabbat Shekalim": "מלכים ב׳ י״ב, א-יז",
     "Shabbat Zachor": "שמואל א׳ ט״ו, ב-לד",
     "Shabbat Parah": "יחזקאל ל״ו, טז-לח",
@@ -21929,17 +21945,13 @@ var HebrewDateCDN = (() => {
     "Shabbat Shuva": "הושע י״ד, ב-י; מיכה ז׳, יח-כ"
   };
   function getHaftaraForShabbat(shabbatDate, parsha, isIL) {
-    const events = HebrewCalendar.calendar({
-      start: shabbatDate,
-      end: shabbatDate,
-      il: isIL
-    });
+    const hd = new HDate(shabbatDate);
+    const events = HebrewCalendar.calendar({ start: hd, end: hd, il: isIL });
     for (const ev of events) {
       const d2 = ev.getDesc();
-      if (SPECIAL_HAFTAROT[d2]) return SPECIAL_HAFTAROT[d2];
+      if (SPECIAL_HAFTAROT_HE[d2]) return SPECIAL_HAFTAROT_HE[d2];
       if (d2 === "Rosh Chodesh" || d2.startsWith("Rosh Chodesh")) {
-        let hasSpecial = events.some((e) => SPECIAL_HAFTAROT[e.getDesc()]);
-        if (!hasSpecial) return "ישעיהו ס״ו, א-כד";
+        if (!events.some((e) => SPECIAL_HAFTAROT_HE[e.getDesc()])) return "ישעיהו ס״ו, א-כד";
       }
     }
     return parsha ? HAFTAROT[parsha] || null : null;
@@ -22019,14 +22031,32 @@ var HebrewDateCDN = (() => {
       minutes: toMin(t.date)
     }));
   }
-  function getDafYomi(date) {
-    try {
-      const hd = new HDate(date);
-      const daf = new DafYomi(hd);
-      return daf.render("he");
-    } catch {
-      return null;
+  var LEARNING_CYCLES = [
+    { key: "dafYomi", lookup: "dafyomi", label: "דף יומי בבלי" },
+    { key: "yerushalmi", lookup: "yerushalmi-vilna", label: "דף יומי ירושלמי" },
+    { key: "rambam", lookup: "rambam1", label: "רמב״ם יומי" },
+    { key: "mishnaYomit", lookup: "mishnayomi", label: "משנה יומית" },
+    { key: "nachYomi", lookup: "nachyomi", label: "נ״ך יומי" },
+    { key: "chofetzChaim", lookup: "chofetzchaim", label: "חפץ חיים" },
+    { key: "psalms", lookup: "psalms", label: "תהילים יומי" },
+    { key: "tanya", lookup: "tanyayomi", label: "תניא יומי" },
+    { key: "shemiratHaLashon", lookup: "shemirathalashon", label: "שמירת הלשון" },
+    { key: "perekYomi", lookup: "perekyomi", label: "פרק יומי" },
+    { key: "dafWeekly", lookup: "dafweekly", label: "דף שבועי" }
+  ];
+  function getDailyLearning(date, opts) {
+    const hd = new HDate(date);
+    const items = [];
+    for (const c of LEARNING_CYCLES) {
+      if (c.key === "dafYomi" ? opts.dafYomi !== false : opts[c.key]) {
+        try {
+          const ev = DailyLearning.lookup(c.lookup, hd);
+          if (ev) items.push({ label: c.label, value: ev.render("he") });
+        } catch {
+        }
+      }
     }
+    return items;
   }
   function renderZmanim(target, opts = {}) {
     injectCSS();
@@ -22057,9 +22087,7 @@ var HebrewDateCDN = (() => {
       if (dow === 6 && afterSunset) shabbatDate.setDate(shabbatDate.getDate() + 7);
       else if (dow !== 6) shabbatDate.setDate(shabbatDate.getDate() + (6 - dow));
       const haftara = getHaftaraForShabbat(shabbatDate, info.parsha, isIL);
-      const hd = new HDate(localDate);
-      const hebrewDate = afterSunset ? hd.next() : hd;
-      const dafYomi = getDafYomi(localDate);
+      const learningItems = showLearning ? getDailyLearning(localDate, opts) : [];
       let html = "";
       if (showNavbar) {
         html += `<div class="hdc-nav" style="direction:${dir}">`;
@@ -22110,11 +22138,13 @@ var HebrewDateCDN = (() => {
         }
         html += `</div>`;
       }
-      if (showLearning) {
+      if (showLearning && learningItems.length) {
         html += `<div class="hdc-div"></div>`;
         html += `<div class="hdc-sec" style="direction:${dir}">`;
         html += `<div class="hdc-sec-title">לימוד יומי</div>`;
-        if (dafYomi) html += `<div class="hdc-learn"><span class="ll">דף יומי בבלי</span><span class="lv">${dafYomi}</span></div>`;
+        for (const item of learningItems) {
+          html += `<div class="hdc-learn"><span class="ll">${item.label}</span><span class="lv">${item.value}</span></div>`;
+        }
         html += `</div>`;
       }
       el.innerHTML = html;
@@ -22182,7 +22212,19 @@ var HebrewDateCDN = (() => {
         showHighlight: bool("data-highlight", true),
         havdalahMinutes: opts.havdalahMinutes,
         candleLightingMinutes: opts.candleLightingMinutes,
-        refreshInterval: opts.refreshInterval
+        refreshInterval: opts.refreshInterval,
+        // learning cycles (all default false except dafYomi)
+        dafYomi: bool("data-daf-yomi", true),
+        yerushalmi: bool("data-yerushalmi", false),
+        rambam: bool("data-rambam", false),
+        mishnaYomit: bool("data-mishna-yomit", false),
+        nachYomi: bool("data-nach-yomi", false),
+        chofetzChaim: bool("data-chofetz-chaim", false),
+        psalms: bool("data-psalms", false),
+        tanya: bool("data-tanya", false),
+        shemiratHaLashon: bool("data-shemirat-halashon", false),
+        perekYomi: bool("data-perek-yomi", false),
+        dafWeekly: bool("data-daf-weekly", false)
       };
       const go = () => renderZmanim(target, zmOpts);
       if (document.readyState === "loading") {
@@ -22207,7 +22249,7 @@ var HebrewDateCDN = (() => {
       return null;
     }
   }
-  var HebrewDateCDN = { getInfo, render, renderZmanim, CITIES, version: "2.0.0" };
+  var HebrewDateCDN = { getInfo, render, renderZmanim, CITIES, version: "2.1.0" };
   if (typeof window !== "undefined") window.HebrewDateCDN = HebrewDateCDN;
   autoInit();
   var index_default = HebrewDateCDN;
