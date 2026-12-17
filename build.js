@@ -11,7 +11,7 @@ await build({
   charset: 'utf8',
   legalComments: 'none',
   banner: {
-    js: '/* hebrew-date-cdn v2.1.0 | github.com/arieli88/HEB-DATE-BAR | MIT */',
+    js: '/* hebrew-date-cdn v3.0.0 | github.com/arieli88/HEB-DATE-BAR | MIT */',
   },
 });
 
@@ -26,7 +26,7 @@ await build({
   charset: 'utf8',
   legalComments: 'none',
   banner: {
-    js: '/* hebrew-date-cdn v2.1.0 | github.com/arieli88/HEB-DATE-BAR | MIT */',
+    js: '/* hebrew-date-cdn v3.0.0 | github.com/arieli88/HEB-DATE-BAR | MIT */',
   },
 });
 

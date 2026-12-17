@@ -540,6 +540,17 @@ const LEARNING_CYCLES = [
   { key: 'seferHaMitzvot',   lookup: 'seferhamitzvot',         label: 'ספר המצוות' },
 ];
 
+function hebrewify(text) {
+  return text
+    .replace(/^Kitzur Shulchan Arukh\s*/i, '')
+    .replace(/^Dirshu Amud HaYomi:\s*/i, '')
+    .replace(/\bBook I\b/g, 'ספר א׳')
+    .replace(/\bBook II\b/g, 'ספר ב׳')
+    .replace(/\bDay (\d+):/g, 'יום $1:')
+    .replace(/\bPositive Commandment\b/g, 'מצוות עשה')
+    .replace(/\bNegative Commandment\b/g, 'מצוות לא תעשה');
+}
+
 function getDailyLearning(date, opts) {
   const hd = new HDate(date);
   const items = [];
@@ -547,7 +558,7 @@ function getDailyLearning(date, opts) {
     if (c.key === 'dafYomi' ? opts.dafYomi !== false : opts[c.key]) {
       try {
         const ev = DailyLearning.lookup(c.lookup, hd);
-        if (ev) items.push({ label: c.label, value: ev.render('he') });
+        if (ev) items.push({ label: c.label, value: hebrewify(ev.render('he')) });
       } catch {}
     }
   }
@@ -780,7 +791,7 @@ function scriptCityFromUrl(script) {
 
 // ===== EXPORT =====
 
-const HebrewDateCDN = { getInfo, render, renderZmanim, CITIES, version: '2.1.0' };
+const HebrewDateCDN = { getInfo, render, renderZmanim, CITIES, version: '3.0.0' };
 if (typeof window !== 'undefined') window.HebrewDateCDN = HebrewDateCDN;
 autoInit();
 
