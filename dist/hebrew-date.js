@@ -21919,11 +21919,11 @@ var HebrewDateCDN = (() => {
     if (!el) return null;
     function update() {
       const info = getInfo(opts);
-      el.textContent = info.formatted;
-      el.setAttribute("dir", "rtl");
-      if (opts.className) el.className = opts.className;
+      if (el.textContent !== info.formatted) el.textContent = info.formatted;
       return info;
     }
+    el.setAttribute("dir", "rtl");
+    if (opts.className) el.classList.add(...opts.className.split(/\s+/).filter(Boolean));
     update();
     const timer = setInterval(update, opts.refreshInterval || 6e4);
     return {
@@ -22073,7 +22073,7 @@ var HebrewDateCDN = (() => {
     const el = typeof target === "string" ? document.querySelector(target) : target;
     if (!el) return null;
     const dir = opts.dir || "rtl";
-    const theme = opts.theme || "dark";
+    const themeOf = () => opts.theme === "light" ? "light" : opts.theme === "auto" && window.matchMedia?.("(prefers-color-scheme: light)").matches ? "light" : "dark";
     const showNavbar = opts.showNavbar !== false;
     const showZmanim = opts.showZmanim !== false;
     const showShabbat = opts.showShabbat !== false;
@@ -22157,8 +22157,17 @@ var HebrewDateCDN = (() => {
         }
         html += `</div>`;
       }
-      el.innerHTML = html;
-      el.className = `hdc-z ${theme}`;
+      const tmp = document.createElement("div");
+      tmp.innerHTML = html;
+      const next = [...tmp.children];
+      if (next.length !== el.children.length || el.children.length !== el.childNodes.length) el.replaceChildren(...next);
+      else next.forEach((n, i) => {
+        if (!n.isEqualNode(el.children[i])) el.children[i].replaceWith(n);
+      });
+      const theme = themeOf();
+      el.classList.add("hdc-z");
+      el.classList.toggle("dark", theme === "dark");
+      el.classList.toggle("light", theme === "light");
       el.setAttribute("dir", dir);
     }
     function tickClock() {

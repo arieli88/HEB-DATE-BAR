@@ -661,12 +661,14 @@ for (const h of holidays) {
   function pad(n) { return n < 10 ? '0' + n : '' + n; }
   function fmt(h, m) { return pad(h) + ':' + pad(m); }
 
+  var zmanimWidget = null;
   function renderZmanimPreview() {
     var attrs = parseZmanimAttrs(editor.value);
     var city = attrs.city || 'JLM';
     var theme = attrs.theme || 'dark';
     if (lib.renderZmanim) {
-      lib.renderZmanim(preview, {
+      if (zmanimWidget) zmanimWidget.destroy();
+      zmanimWidget = lib.renderZmanim(preview, {
         city: city,
         theme: theme,
         dir: attrs.dir || 'rtl',
